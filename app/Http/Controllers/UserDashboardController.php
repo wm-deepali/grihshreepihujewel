@@ -153,7 +153,7 @@ class UserDashboardController extends Controller
         ])
             ->setPaper('a4', 'portrait')
             ->setOptions(['defaultFont' => 'DejaVu Sans', 'isRemoteEnabled' => false, 'isHtml5ParserEnabled' => true, 'dpi' => 150])
-            ->download('Invoice-' . $invoice->invoice_number . '.pdf');
+            ->download('Invoice-' . str_replace(['/', '\\'], '-', $invoice->invoice_number) . '.pdf');
     }
 
     // ── Profile: personal details ─────────────────────────────
