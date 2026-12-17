@@ -20,6 +20,8 @@ class Brand extends Model
         'menu_title',     // mega menu heading, e.g. "Jewellery & Accessories"
         'feature_title',  // side image caption, e.g. "Timeless Adornment"
         'feature_image',  // side image in the mega menu
+        'instagram_url',
+        'instagram_handle',
         'sort_order',
     ];
 
@@ -115,16 +117,20 @@ class Brand extends Model
     {
         return Cache::remember(self::MENU_CACHE_KEY, 3600, function () {
             return static::active()->ordered()
-                ->with(['categories' => function ($q) {
-                    $q->active()
-                        ->where('show_in_navbar', 1)
-                        ->with(['children' => function ($c) {
-                            $c->active()
-                                ->where('show_in_navbar', 1)
-                                ->orderBy('sort_order')
-                                ->orderBy('name');
-                        }]);
-                }])
+                ->with([
+                    'categories' => function ($q) {
+                        $q->active()
+                            ->where('show_in_navbar', 1)
+                            ->with([
+                                'children' => function ($c) {
+                                    $c->active()
+                                        ->where('show_in_navbar', 1)
+                                        ->orderBy('sort_order')
+                                        ->orderBy('name');
+                                }
+                            ]);
+                    }
+                ])
                 ->get();
         });
     }

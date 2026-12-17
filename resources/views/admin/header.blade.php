@@ -122,16 +122,11 @@
     'admin.page-heroes.*',
     'admin.announcements.*',
     'admin.home-page.*',
-    'admin.home.sliders.*',
-    'admin.home.campaign.*',
-    'admin.home.story.*',
-    'admin.home.reels.*',
     'admin.offer-modal.*',
     'admin.about.*',
     'admin.faqs.*',
     'admin.blogs.*',
-    'admin.pages.*',
-    'admin.teams.*'
+    'admin.pages.*'
 ) ? 'active' : '' }}">
             <a href="#"><i class="fa-solid fa-file-lines"></i> Content Management</a>
             <ul>

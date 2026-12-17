@@ -16,11 +16,14 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
+            FaqSeeder::class,
+            BlogSeeder::class,
             SettingSeeder::class,
+            SeoPageSeeder::class,
             HomePageSeeder::class,
+            DynamicPageSeeder::class,
+            AboutSectionSeeder::class,
             ProductListingSeeder::class,
         ]);
-
-
     }
 }

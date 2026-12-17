@@ -12,205 +12,146 @@ class BlogSeeder extends Seeder
 {
     public function run(): void
     {
-        $author = 'Archana Style Team';
-
         $posts = [
             [
-                'title'    => 'How to Choose the Perfect Bridal Saree for Your Big Day',
-                'category' => 'Bridal Edit',
-                'date'     => '2026-10-22',
-                'image'    => 'offer2.png',
-                'tags'     => 'Bridal Wear, Silk Sarees, Buying Guide',
-                'featured' => true,
-                'short'    => 'From fabric and colour to zari and drape, here is a simple guide to finding a bridal saree that feels like it was made for you.',
-                'content'  => <<<'HTML'
-<p>A bridal saree is chosen once and remembered for a lifetime. Here is a <strong>simple checklist</strong> to help you pick the right one before you order.</p>
-
-<h2>1. Start with the occasion</h2>
-<p>A wedding ceremony, a reception and an engagement each call for a different look. Decide the event first, then the colour and fabric will follow naturally.</p>
-
-<h2>2. Pick a fabric that suits you</h2>
-<p>Different fabrics drape and feel different. Think about <em>how long you will wear it</em> and the season of the wedding.</p>
-<ul>
-  <li><strong>Kanjivaram silk:</strong> rich, structured and long lasting.</li>
-  <li><strong>Banarasi:</strong> fine zari work with a regal glow.</li>
-  <li><strong>Organza:</strong> light, airy and graceful in warm weather.</li>
-</ul>
-
-<h2>3. Check the details that matter</h2>
-<p>Small things make a big difference on the day. Look at these points before you decide:</p>
-<ol>
-  <li>Weave that is even, dense and true to its tradition.</li>
-  <li>Zari that glows warmly and is never harsh or heavy.</li>
-  <li>Embroidery that is fine, secure and thoughtfully placed.</li>
-  <li>A drape that falls well and holds its pleats.</li>
-</ol>
-
-<blockquote>The best bridal saree is the one that feels like you the moment you drape it.</blockquote>
-
-<h3>Keep comfort in the picture</h3>
-<p>You will wear it for hours, so choose a weight and finish that feel comfortable. Not sure what suits you? Reach us through the contact page and our team will help.</p>
-HTML,
-            ],
-            [
-                'title'    => '5 Ways to Style a Banarasi Saree for Festive Evenings',
-                'category' => 'Styling',
-                'date'     => '2026-10-18',
+                'title'    => 'Simple Ways to Refresh Your Bedroom with Beautiful Bedding',
+                'category' => 'Home & Living',
+                'author'   => 'Grih Shree',
+                'tags'     => 'Home Decor, Bedding, Home & Living',
                 'image'    => 'cat1.png',
-                'tags'     => 'Banarasi, Styling, Festive',
-                'short'    => 'Simple styling ideas to make a classic Banarasi feel fresh, modern and effortless.',
-                'content'  => <<<'HTML'
-<p>A Banarasi saree already does the heavy lifting. These five ideas keep it elegant without making it feel heavy.</p>
-<h2>1. Let the saree lead</h2>
-<p>Keep jewellery minimal and let the zari work take centre stage.</p>
-<h2>2. Try a contrast blouse</h2>
-<p>A solid, contrasting blouse brings a modern edge to a traditional weave.</p>
-<h2>3. Play with the drape</h2>
-<p>A neat pleated pallu suits formal evenings, while an open pallu feels relaxed and festive.</p>
-<h2>4. Choose one statement piece</h2>
-<p>Pick either earrings or a necklace, not both, so the look stays balanced.</p>
-<h2>5. Finish with a simple clutch</h2>
-<p>A metallic or embroidered clutch ties the outfit together without competing with it.</p>
-HTML,
+                'short'    => 'Soft textures, calm colours and a few thoughtful layers can make your bedroom feel fresh again.',
+                'show_home' => true,
+                'body'     => [
+                    'Start with the bedding' => 'A fresh bedsheet set changes the whole feel of a room. Choose soft cotton in calm tones, and let one cushion cover or throw add a touch of colour.',
+                    'Layer with care'        => 'Two or three layers are enough: a fitted sheet, a light quilt and a throw at the foot of the bed. Mix textures, not too many patterns.',
+                    'Keep it simple'         => 'A clutter-free side table, soft lighting and a few quality pieces make a bedroom feel calm every single day.',
+                ],
             ],
             [
-                'title'    => 'How to Care for Your Silk Sarees So They Last for Years',
-                'category' => 'Saree Care',
-                'date'     => '2026-10-14',
-                'image'    => 'tab2.png',
-                'tags'     => 'Silk Sarees, Saree Care',
-                'short'    => 'Storage, folding and cleaning tips that protect the weave, zari and colour.',
-                'content'  => <<<'HTML'
-<p>Silk sarees are an investment. A little care after every wear keeps the weave, zari and colour looking new.</p>
-<h2>Store them the right way</h2>
-<p>Wrap each saree in a soft muslin or cotton cloth. Avoid plastic covers, as silk needs to breathe.</p>
-<h2>Refold regularly</h2>
-<p>Change the folds every few months so the fabric does not weaken along the same lines.</p>
-<h2>Clean with care</h2>
-<p>Dry clean heavily worked sarees. Air them in the shade after wearing, and keep perfume and sprays away from the fabric.</p>
-HTML,
-            ],
-            [
-                'title'    => 'Designer Lehenga Trends to Watch This Wedding Season',
-                'category' => 'Trends',
-                'date'     => '2026-10-09',
+                'title'    => 'How to Style Traditional Earrings for Different Occasions',
+                'category' => 'Jewellery & Styling',
+                'author'   => 'Pihu Jewel',
+                'tags'     => 'Jewellery, Earrings, Styling',
                 'image'    => 'cat2.png',
-                'tags'     => 'Lehenga, Wedding, Trends',
-                'short'    => "Silhouettes, colours and embroidery that are shaping this season's celebrations.",
-                'content'  => <<<'HTML'
-<p>This wedding season, lehengas are balancing tradition with a lighter, more wearable feel.</p>
-<h2>Softer colour palettes</h2>
-<p>Pastels and muted jewel tones are standing alongside classic reds and maroons.</p>
-<h2>Lighter embroidery</h2>
-<p>Fine thread work and sequins in measured amounts are replacing heavy, all-over embellishment.</p>
-<h2>Flowing silhouettes</h2>
-<p>Flared skirts with a graceful fall are easier to move in and photograph beautifully.</p>
-HTML,
+                'short'    => 'Simple ideas to wear jhumkas and chandbalis from daytime gatherings to festive evenings.',
+                'show_home' => true,
+                'body'     => [
+                    'Daytime gatherings'  => 'Choose lightweight jhumkas in soft metals. They add charm without overpowering a simple outfit.',
+                    'Festive evenings'    => 'Chandbalis and statement earrings pair beautifully with rich fabrics. Keep the necklace minimal so the earrings stand out.',
+                    'Match the neckline'  => 'Open necklines suit bigger earrings, while high necklines work best with small studs or drops.',
+                ],
             ],
             [
-                'title'    => "A Beginner's Guide to Draping the Perfect Saree Pleats",
-                'category' => 'Draping',
-                'date'     => '2026-10-04',
-                'image'    => 'tab3.png',
-                'tags'     => 'Draping, Beginners, Saree Guide',
-                'short'    => 'Easy steps to get neat pleats and a graceful fall, even if you are new to sarees.',
-                'content'  => <<<'HTML'
-<p>Neat pleats are the secret to a graceful drape. Here is a simple way to get them right.</p>
-<ol>
-  <li>Tuck the plain end of the saree into your petticoat and wrap it once around.</li>
-  <li>Make 5 to 7 even pleats, each about a hand's width.</li>
-  <li>Hold the pleats together and tuck them in at the navel, facing left.</li>
-  <li>Bring the remaining fabric over the shoulder and pin the pallu in place.</li>
-</ol>
-<p>Practise a few times before the day. Pleats get easier with every attempt.</p>
-HTML,
-            ],
-            [
-                'title'    => 'The Story Behind the Kanjivaram: Weaving a Legacy in Silk',
-                'category' => 'Heritage',
-                'date'     => '2026-09-29',
-                'image'    => 'cat4.png',
-                'tags'     => 'Kanjivaram, Heritage, Silk Sarees',
-                'short'    => 'Why this South Indian classic remains a timeless favourite for every occasion.',
-                'content'  => <<<'HTML'
-<p>The Kanjivaram is woven in a tradition that has been passed down through generations of weavers.</p>
-<h2>A craft of patience</h2>
-<p>Each saree is woven on a handloom, with rich silk and zari worked together for strength and shine.</p>
-<h2>Why it lasts</h2>
-<p>The dense weave gives the saree its body, so it holds its drape and can be worn for many years.</p>
-<h2>For every occasion</h2>
-<p>From weddings to festivals, a Kanjivaram remains a classic choice.</p>
-HTML,
-            ],
-            [
-                'title'    => 'What to Wear to a Wedding: A Saree Guide for Every Role',
-                'category' => 'Guides',
-                'date'     => '2026-09-24',
-                'image'    => 'tab4.png',
-                'tags'     => 'Wedding Guest, Occasion Wear, Buying Guide',
-                'short'    => "From the bride's family to the guest list, find the right drape for every wedding event.",
-                'content'  => <<<'HTML'
-<p>Weddings have many events, and every role calls for a slightly different look.</p>
-<h2>Family of the bride or groom</h2>
-<p>Rich silks and Banarasi sarees in deep, celebratory colours suit the main ceremonies.</p>
-<h2>Close friends and relatives</h2>
-<p>Choose elegant sarees with tasteful detailing, and avoid outshining the couple.</p>
-<h2>Guests at the reception</h2>
-<p>Lighter fabrics such as organza or georgette are comfortable for long evenings.</p>
-HTML,
-            ],
-            [
-                'title'    => 'Diwali Dressing: Sarees That Sparkle Without Trying Too Hard',
-                'category' => 'Festive',
-                'date'     => '2026-09-19',
+                'title'    => 'Home Decor Details That Make Every Space Feel Special',
+                'category' => 'Home Decor',
+                'author'   => 'Grih Shree',
+                'tags'     => 'Home Decor, Cushions, Living Room',
                 'image'    => 'cat3.png',
-                'tags'     => 'Diwali, Festive, Party Wear',
-                'short'    => 'Elegant festive picks in colours and fabrics that glow in candlelight.',
-                'content'  => <<<'HTML'
-<p>Diwali dressing is about warmth and glow. The right saree does this without effort.</p>
-<h2>Colours that glow</h2>
-<p>Deep greens, rich golds and warm pinks look beautiful in candlelight.</p>
-<h2>Fabrics that move</h2>
-<p>Silk blends and soft organza catch the light and drape gracefully.</p>
-<h2>Keep it simple</h2>
-<p>Let one element shine, whether the zari border, the blouse or the jewellery.</p>
-HTML,
+                'short'    => 'From cushions to table accents, small touches that give every room its own character.',
+                'show_home' => true,
+                'body'     => [
+                    'Small touches, big difference' => 'Cushion covers, a brass bowl or a handcrafted tray can give a room personality without a full makeover.',
+                    'Choose a theme'                => 'Stick to two or three colours across the room so every piece feels like it belongs.',
+                    'Make it yours'                 => 'Add pieces with a story, such as handmade or gifted items, so your space feels personal.',
+                ],
             ],
             [
-                'title'    => 'Organza, Georgette or Chiffon? Choosing the Right Fabric',
-                'category' => 'Fabric Guide',
-                'date'     => '2026-09-14',
-                'image'    => 'tab1.png',
-                'tags'     => 'Fabric Guide, Organza, Georgette, Chiffon',
-                'short'    => 'A quick comparison of drape, weight and comfort to help you pick with confidence.',
-                'content'  => <<<'HTML'
-<p>Light fabrics look similar on a hanger but behave differently when worn.</p>
-<ul>
-  <li><strong>Organza:</strong> crisp and structured, with a delicate sheen.</li>
-  <li><strong>Georgette:</strong> slightly textured, flowy and easy to drape.</li>
-  <li><strong>Chiffon:</strong> very light and sheer, with a soft, floating fall.</li>
-</ul>
-<p>Choose organza for structure, georgette for easy movement, and chiffon for a light, airy feel.</p>
-HTML,
+                'title'    => 'Thoughtful Home Essentials for Everyday Living',
+                'category' => 'Lifestyle',
+                'author'   => 'Grih Shree',
+                'tags'     => 'Lifestyle, Home Essentials',
+                'image'    => 'pro1.png',
+                'short'    => 'Practical pieces chosen with care to make everyday routines feel easier and more beautiful.',
+                'show_home' => false,
+                'body'     => [
+                    'Everyday comfort'  => 'Soft cotton towels, easy-care bedding and well-made kitchen linen make daily routines smoother.',
+                    'Quality that lasts' => 'Pick fewer, better pieces. They look good for longer and are more satisfying to use.',
+                ],
             ],
             [
-                'title'    => 'Behind the Counter: How We Curate Every Saree We Sell',
-                'category' => 'Our Story',
-                'date'     => '2026-09-08',
-                'image'    => 'ower2.jpeg',
-                'tags'     => 'Our Story, Craftsmanship',
-                'short'    => 'A look at the details we check before a saree earns its place in our collection.',
-                'content'  => <<<'HTML'
-<p>Every saree in our collection is checked before it reaches you.</p>
-<h2>What we look at</h2>
-<p>We check the weave, the finish of the zari and embroidery, the colour consistency and the way the fabric falls.</p>
-<h2>Why it matters</h2>
-<p>A saree is worn at the moments that matter, so we only choose pieces we would be proud to wear ourselves.</p>
-HTML,
+                'title'    => 'A Guide to Choosing Jewellery for Special Celebrations',
+                'category' => 'Jewellery & Styling',
+                'author'   => 'Pihu Jewel',
+                'tags'     => 'Jewellery, Celebrations, Festive',
+                'image'    => 'cat4.png',
+                'short'    => 'A friendly guide to picking jewellery for weddings, festivals and family occasions.',
+                'show_home' => false,
+                'body'     => [
+                    'Start with the outfit'  => 'Look at the colour and fabric first. Heavier fabrics can carry bolder jewellery, while light fabrics suit delicate pieces.',
+                    'One statement piece'    => 'Let one piece lead, either the necklace or the earrings, and keep the rest simple.',
+                    'Think about comfort'    => 'Celebrations are long. Choose pieces that feel light and comfortable to wear for hours.',
+                ],
+            ],
+            [
+                'title'    => 'Handcrafted Decor: The Beauty of Handmade Details',
+                'category' => 'Home Decor',
+                'author'   => 'Grih Shree',
+                'tags'     => 'Handcrafted, Home Decor, Handmade',
+                'image'    => 'cat5.png',
+                'short'    => 'Why handmade details bring warmth, personality and a story to your living space.',
+                'show_home' => false,
+                'body'     => [
+                    'Every piece has a story' => 'Handmade decor carries the touch of the artisan, with small variations that make each piece one of a kind.',
+                    'Where to place them'     => 'Use handcrafted pieces as focal points: a brass diya on a console, or a carved tray on a coffee table.',
+                ],
+            ],
+            [
+                'title'    => 'Everyday Jewellery Styling Tips',
+                'category' => 'Lifestyle',
+                'author'   => 'Pihu Jewel',
+                'tags'     => 'Jewellery, Everyday, Styling',
+                'image'    => 'pro4.png',
+                'short'    => 'Light, easy ways to style jewellery for work, errands and relaxed weekends.',
+                'show_home' => false,
+                'body'     => [
+                    'Keep it light' => 'Pearl studs, thin chains and small hoops go with almost everything and stay comfortable all day.',
+                    'Build a small set' => 'Three or four versatile pieces are enough for a full week of outfits.',
+                ],
+            ],
+            [
+                'title'    => 'Thoughtful Gift Ideas for the People You Love',
+                'category' => 'Gifting Ideas',
+                'author'   => 'Grih Shree & Pihu Jewel',
+                'tags'     => 'Gifting, Home Decor, Jewellery',
+                'image'    => 'moments.jpg',
+                'short'    => 'From cosy home touches to jewellery that says it all, discover thoughtful ways to choose gifts that feel personal, useful and truly memorable.',
+                'show_home' => true,
+                'featured' => true,
+                'body'     => [
+                    'Start with the person'     => 'Think about how they spend their days. A warm bedding set suits someone who loves a calm home, while a pair of pearl earrings suits someone who loves simple style.',
+                    'Gifts that never go wrong' => 'Brass diya sets are festive and lasting. Cushion covers refresh a room quickly. Pearl earrings are light, elegant and easy to wear.',
+                    'What to look for'          => 'Look for quality that feels good in the hand, a design that suits their taste and neat packaging that is ready to gift.',
+                ],
+            ],
+            [
+                'title'    => 'Little Details That Make Celebrations More Beautiful',
+                'category' => 'Festive & Celebrations',
+                'author'   => 'Grih Shree & Pihu Jewel',
+                'tags'     => 'Festive, Celebrations, Gifting',
+                'image'    => 'banner.jpg',
+                'short'    => 'Small details in decor, gifting and styling that make every celebration feel special.',
+                'show_home' => false,
+                'body'     => [
+                    'Set the mood'    => 'Warm lighting, fresh flowers and a few handcrafted pieces make a room feel ready to celebrate.',
+                    'Gift with care'  => 'Neat wrapping and a handwritten note turn a simple gift into a memory.',
+                ],
+            ],
+            [
+                'title'    => 'Jewellery Pieces That Complete Your Festive Look',
+                'category' => 'Festive & Celebrations',
+                'author'   => 'Pihu Jewel',
+                'tags'     => 'Jewellery, Festive, Kundan',
+                'image'    => 'pro2.png',
+                'short'    => 'Choose pieces that bring your festive outfit together without overpowering it.',
+                'show_home' => false,
+                'body'     => [
+                    'Balance the look'   => 'If your outfit is richly embroidered, choose one or two refined pieces instead of many.',
+                    'Kundan and pearls'  => 'Kundan adds festive sparkle, and pearls add softness. Together they suit most festive outfits.',
+                ],
             ],
         ];
 
-        foreach ($posts as $p) {
+        foreach ($posts as $i => $p) {
             $slug = Str::slug($p['title']);
 
             Blog::updateOrCreate(
@@ -218,15 +159,15 @@ HTML,
                 [
                     'title'             => $p['title'],
                     'category'          => $p['category'],
-                    'author'            => $author,
+                    'author'            => $p['author'],
                     'tags'              => $p['tags'],
-                    'published_at'      => $p['date'],
+                    'published_at'      => now()->subDays(($i + 1) * 3)->toDateString(),
                     'image'             => $this->copyImage($p['image']),
                     'short_description' => $p['short'],
-                    'content'           => $p['content'],
+                    'content'           => $this->html($p['short'], $p['body']),
                     'meta_title'        => $p['title'],
-                    'meta_description'  => $p['short'],
-                    'show_home'         => false,
+                    'meta_description'  => Str::limit($p['short'], 155),
+                    'show_home'         => $p['show_home'],
                     'is_featured'       => $p['featured'] ?? false,
                     'status'            => true,
                 ]
@@ -234,21 +175,30 @@ HTML,
         }
     }
 
-    /** Copies a theme image into storage/app/public/blogs and returns the stored path */
+    /** Builds the article HTML: intro paragraph + one heading and paragraph per section */
+    private function html(string $intro, array $sections): string
+    {
+        $html = '<p>' . e($intro) . '</p>';
+
+        foreach ($sections as $heading => $text) {
+            $html .= '<h2>' . e($heading) . '</h2><p>' . e($text) . '</p>';
+        }
+
+        return $html;
+    }
+
+    /** Copies the static template image into the public disk, so image_url works like an admin upload */
     private function copyImage(string $file): ?string
     {
         $source = public_path('assets/images/home/' . $file);
 
-        if (! File::exists($source)) {
-            return null; // the post will use the default banner image
+        if (!File::exists($source)) {
+            return null; // model falls back to banner5.jpg
         }
 
-        $target = 'blogs/seed-' . $file;
+        $path = 'blogs/seed-' . $file;
+        Storage::disk('public')->put($path, File::get($source));
 
-        if (! Storage::disk('public')->exists($target)) {
-            Storage::disk('public')->put($target, File::get($source));
-        }
-
-        return $target;
+        return $path;
     }
 }

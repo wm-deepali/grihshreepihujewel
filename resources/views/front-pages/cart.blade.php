@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('title', 'Cart | Grih Shree & Pihu Jewel')
-
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/cart/cart.css') }}" />
 @endpush
@@ -175,7 +173,7 @@
               @endforeach
             </ul>
 
-            <a href="{{ url('products') }}" class="continue-link">
+            <a href="{{ route('products') }}" class="continue-link">
               <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Continue Shopping
             </a>
           </div>
@@ -305,7 +303,7 @@
                 <p class="save-chip"><i class="fa-solid fa-piggy-bank" aria-hidden="true"></i> You are saving
                   ₹{{ number_format($saved) }} on this order</p>
               @endif
-              <a href="{{ url('checkout') }}" class="btn btn-primary place-btn">
+              <a href="{{ route('checkout') }}" class="btn btn-primary place-btn">
                 Proceed to Address <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
               </a>
               <ul class="pay-methods" aria-label="Accepted payment methods">
@@ -331,7 +329,7 @@
             <span>Total</span>
             <strong>₹{{ number_format($grand) }}</strong>
           </div>
-          <a href="{{ url('checkout') }}" class="btn btn-primary">
+          <a href="{{ route('checkout') }}" class="btn btn-primary">
             Proceed to Address <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
           </a>
         </div>
@@ -344,7 +342,7 @@
     <h2>Your bag is empty</h2>
     <p>Looks like you have not added anything yet. Explore our latest jewellery, bedding and handcrafted home décor.</p>
     <div class="empty-btns">
-      <a href="{{ url('products') }}" class="btn btn-primary">Shop Jewellery</a>
+      <a href="{{ route('products') }}" class="btn btn-primary">Shop Jewellery</a>
       <a href="javascript:void(0)" class="btn btn-outline-primary">Shop Home &amp; Living</a>
     </div>
     <ul class="empty-links">
@@ -369,7 +367,13 @@
         if (j.errors) msg = Object.values(j.errors)[0][0];
         alert(msg);
       }
-      function done() { window.location.reload(); } // totals, shipping and coupon rows all depend on each other
+      
+      function done(res) {
+  try {
+    if (res && res.tracking_events) sessionStorage.setItem("pending_tracking", JSON.stringify(res.tracking_events));
+  } catch (e) { }
+  window.location.reload();
+}
 
       // qty
       $pg.on("click", ".qty-plus, .qty-minus", function (e) {

@@ -81,7 +81,7 @@
             <a href="{{ route('user.dashboard.index') }}" class="btn btn-primary">
               <i class="fa-solid fa-box" aria-hidden="true"></i> Track My Order
             </a>
-            <a href="{{ url('products') }}" class="btn btn-outline-primary">
+            <a href="{{ route('products') }}" class="btn btn-outline-primary">
               <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Continue Shopping
             </a>
           </div>

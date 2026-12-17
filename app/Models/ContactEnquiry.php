@@ -2,16 +2,29 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContactEnquiry extends Model
 {
-    public const TYPES = [
-        'Saree Enquiry', 'Lehenga Enquiry', 'Bridal Wear', 'Product Availability',
-        'Order Assistance', 'Store Visit', 'General Enquiry',
+    use HasFactory;
+
+    protected $table = 'contact_enquiries';
+
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'brand',
+        'topic',
+        'category_id',
+        'message',
+        'ip_address',
     ];
 
-    protected $fillable = ['name', 'phone', 'email', 'type', 'message', 'ip_address', 'is_read'];
-
-    protected $casts = ['is_read' => 'boolean'];
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

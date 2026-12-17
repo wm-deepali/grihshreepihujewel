@@ -8,74 +8,13 @@
 
 @section('content')
   @php
-
-
-    // ---- Price coins (secH): [img, alt, small, strong, title, text, premium?] ----
-    $priceCoins = [
-      ['cat2.png', 'Gifts under 299', 'Under', '₹299', 'Tiny Delights', 'Small gifts and everyday charms', false],
-      ['pro4.png', 'Earrings under 499', 'Under', '₹499', 'Little Treasures', 'Earrings, diyas and accessories', false],
-      ['cat3.png', 'Decor under 799', 'Under', '₹799', 'Everyday Finds', 'Home decor and festive accents', false],
-      ['cat4.png', 'Necklaces under 999', 'Under', '₹999', 'Beautiful Finds', 'Necklaces, bangles and more', false],
-      ['pro1.png', 'Bedding under 1499', 'Under', '₹1,499', 'Thoughtful Picks', 'Cotton bedding and cushion sets', false],
-      ['cat5.png', 'Gifts under 1999', 'Under', '₹1,999', 'Gifting Favourites', 'Hampers and handcrafted sets', false],
-      ['cat1.png', 'Premium picks under 2999', 'Under', '₹2,999', 'Premium Picks', 'Quilts, chokers and statement sets', false],
-      ['pro2.png', 'Premium collection', 'Explore', 'Premium', 'The Finest Selection', 'Our most loved luxury pieces', true],
-    ];
-
-    // ---- Handcrafted (secK): [icon, title, text] ----
-    $crafts = [
-      ['fa-hand-holding-heart', 'Crochet Creations', 'Hand-worked, stitch by stitch.'],
-      ['fa-house', 'Handmade Décor', 'Details with real character.'],
-      ['fa-palette', 'Resin Art', 'One-of-a-kind patterns.'],
-      ['fa-gem', 'Handcrafted Accessories', 'Unique touches for gifting.'],
-    ];
-
-    // ---- Why us (secL): [icon, title, text] ----
-    $whyCards = [
-      ['fa-wand-magic-sparkles', 'Thoughtfully Curated', 'Collections selected with care for your home and personal style.'],
-      ['fa-shield-halved', 'Secure Shopping', 'A secure checkout experience for added peace of mind.'],
-      ['fa-truck-fast', 'Convenient Delivery', 'Order delivery with clear shipping information and tracking.'],
-      ['fa-headset', 'Dedicated Support', "We're here to help with your shopping queries and orders."],
-    ];
-
-
-    // ---- Instagram (secN) ----
-    $instaBlocks = [
-      [
-        'url' => 'https://www.instagram.com/grihshreestudio/',
-        'title' => 'Grih Shree Studio',
-        'handle' => '@grihshreestudio',
-        'label' => 'Grih Shree Studio',
-        'tiles' => [
-          ['cat1.png', 'Grih Shree Studio handloom and bedding'],
-          ['cat3.png', 'Grih Shree Studio home decor'],
-          ['cat5.png', 'Grih Shree Studio handcrafted collection'],
-          ['banner2.jpg', 'Grih Shree Studio styling ideas'],
-        ],
-      ],
-      [
-        'url' => 'https://www.instagram.com/pihu_jewellery_studio/',
-        'title' => 'Pihu Jewellery Studio',
-        'handle' => '@pihu_jewellery_studio',
-        'label' => 'Pihu Jewellery Studio',
-        'tiles' => [
-          ['cat4.png', 'Pihu Jewellery Studio necklaces'],
-          ['cat2.png', 'Pihu Jewellery Studio earrings'],
-          ['pro2.png', 'Pihu Jewellery Studio kundan jewellery'],
-          ['jewellery.jpg', 'Pihu Jewellery Studio styling ideas'],
-        ],
-      ],
-    ];
-  @endphp
-
-  {{-- ===================== HERO BANNER ===================== --}}
-  @php
-    // "/products" -> full url, "https://..." stays as is, empty -> no button
-    $heroHref = fn($u) => \Illuminate\Support\Str::startsWith((string) $u, ['http://', 'https://', '#'])
+    // "/products" -> full url, "https://..." and "#..." stay as is
+    $href = fn($u) => \Illuminate\Support\Str::startsWith((string) $u, ['http://', 'https://', '#'])
       ? $u
       : url(ltrim((string) $u, '/'));
   @endphp
 
+  {{-- ===================== HERO BANNER ===================== --}}
   <section class="home-banner">
     <div class="swiper singleSlider">
       <div class="swiper-wrapper">
@@ -100,10 +39,10 @@
                   @if(filled($s['btn1'][0]) || filled($s['btn2'][0]))
                     <div class="hero-btns">
                       @if(filled($s['btn1'][0]))
-                        <a href="{{ $heroHref($s['btn1'][1] ?: '/products') }}" class="btn btn-white">{{ $s['btn1'][0] }}</a>
+                        <a href="{{ $href($s['btn1'][1] ?: '/products') }}" class="btn btn-white">{{ $s['btn1'][0] }}</a>
                       @endif
                       @if(filled($s['btn2'][0]))
-                        <a href="{{ $heroHref($s['btn2'][1] ?: '/products') }}"
+                        <a href="{{ $href($s['btn2'][1] ?: '/products') }}"
                           class="btn btn-outline-white">{{ $s['btn2'][0] }}</a>
                       @endif
                     </div>
@@ -225,51 +164,35 @@
   @endif
 
   {{-- ===================== BRAND PANELS ===================== --}}
-  <section class="home-secD">
-    <div class="container">
-      <div class="heading">
-        <span>Our World, Our Stories</span>
-        <h3>Something Beautiful for <span>Every Moment</span></h3>
-        <p>Explore thoughtfully curated home essentials and jewellery, all in one place.</p>
+  @if($sec->has('brands') && $brandPanels->isNotEmpty())
+    <section class="home-secD">
+      <div class="container">
+        @include('partials.home-heading', ['s' => $sec['brands']])
       </div>
-    </div>
 
-    <div class="brand-panels">
-      <article class="brand_panel">
-        <img class="panel-img" src="{{ asset('assets/images/home/banner2.jpg') }}"
-          alt="Grih Shree bedding, home decor and handcrafted details" loading="lazy" />
-        <div class="panel-content">
-          <span class="panel-brand">Grih Shree</span>
-          <h4 class="panel-title">The Art of Beautiful Living</h4>
-          <p class="panel-desc">Bedding, home décor and handcrafted details that make every space feel special.</p>
-          <a href="{{ url('categories') }}" class="btn btn-white panel-cta">
-            Explore Home &amp; Living
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-              stroke-linejoin="round">
-              <path d="M4 12h16M14 6l6 6-6 6" />
-            </svg>
-          </a>
-        </div>
-      </article>
-
-      <article class="brand_panel">
-        <img class="panel-img" src="{{ asset('assets/images/home/moments.jpg') }}"
-          alt="Pihu Jewel necklaces and jewellery for every occasion" loading="lazy" />
-        <div class="panel-content">
-          <span class="panel-brand">Pihu Jewel</span>
-          <h4 class="panel-title">Elegance in Every Detail</h4>
-          <p class="panel-desc">Beautiful jewellery and accessories for everyday expression and special occasions.</p>
-          <a href="{{ url('categories') }}" class="btn btn-white panel-cta">
-            Explore Jewellery
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-              stroke-linejoin="round">
-              <path d="M4 12h16M14 6l6 6-6 6" />
-            </svg>
-          </a>
-        </div>
-      </article>
-    </div>
-  </section>
+      <div class="brand-panels">
+        @foreach($brandPanels as $bp)
+          <article class="brand_panel">
+            <img class="panel-img" src="{{ $bp->image_url }}" alt="{{ $bp->title }}" loading="lazy" />
+            <div class="panel-content">
+              <span class="panel-brand">{{ $bp->label }}</span>
+              <h4 class="panel-title">{{ $bp->title }}</h4>
+              <p class="panel-desc">{{ $bp->text }}</p>
+              @if($bp->button_text)
+                <a href="{{ $href($bp->url ?: '/products') }}" class="btn btn-white panel-cta">
+                  {{ $bp->button_text }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M4 12h16M14 6l6 6-6 6" />
+                  </svg>
+                </a>
+              @endif
+            </div>
+          </article>
+        @endforeach
+      </div>
+    </section>
+  @endif
 
   {{-- ===================== NEW ARRIVALS ===================== --}}
   @if($newArrivalTabs->first()['items']->isNotEmpty())
@@ -316,135 +239,109 @@
   @endif
 
   {{-- ===================== OFFERS ===================== --}}
-  <section class="home-secF">
-    <div class="container">
-      <div class="heading">
-        <span>Special Picks For You</span>
-        <h3>A Little Something <span>to Make You Smile</span></h3>
-        <p>Discover special offers on thoughtfully selected pieces for your home, celebrations and personal style.</p>
-      </div>
+  @if($sec->has('offers') && $offers->isNotEmpty())
+    <section class="home-secF">
+      <div class="container">
+        @include('partials.home-heading', ['s' => $sec['offers']])
 
-      <div class="ticket-grid">
-        <div class="offer_ticket">
-          <article class="ticket-photo">
-            <img src="{{ asset('assets/images/home/banner2.jpg') }}" alt="Grih Shree home and living offers"
-              loading="lazy" />
-            <div class="ticket-left">
-              <span class="ticket-brand">Grih Shree &middot; Home &amp; Living</span>
-              <h4 class="ticket-title">Make home feel<br />new again.</h4>
-              <a href="{{ url('categories') }}" class="btn btn-white ticket-cta">
-                Shop Home Offers
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M4 12h16M14 6l6 6-6 6" />
-                </svg>
-              </a>
-            </div>
-            <div class="ticket-save">
-              <small>Save up to</small>
-              <strong>30<sup>%</sup></strong>
-            </div>
-          </article>
+        <div class="ticket-grid">
+          @foreach($offers as $o)
+            <div class="offer_ticket">
+              <article class="ticket-photo">
+                <img src="{{ $o->image_url }}" alt="{{ strip_tags(str_replace("\n", ' ', (string) $o->title)) }}"
+                  loading="lazy" />
+                <div class="ticket-left">
+                  <span class="ticket-brand">{{ $o->label }}</span>
+                  <h4 class="ticket-title">{!! nl2br(e($o->title)) !!}</h4>
+                  @if($o->button_text)
+                    <a href="{{ $href($o->url ?: '/products') }}" class="btn btn-white ticket-cta">
+                      {{ $o->button_text }}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M4 12h16M14 6l6 6-6 6" />
+                      </svg>
+                    </a>
+                  @endif
+                </div>
+                @if($o->value)
+                  <div class="ticket-save">
+                    <small>Save up to</small>
+                    <strong>{{ $o->value }}<sup>%</sup></strong>
+                  </div>
+                @endif
+              </article>
 
-          <div class="coupon_box">
-            <span class="coupon-icon"><i class="fa-solid fa-ticket"></i></span>
-            <div class="coupon-text">
-              <strong>GRIHHOME</strong>
-              <p>Special savings on selected home &amp; living pieces.</p>
+              @if($o->coupon)
+                <div class="coupon_box">
+                  <span class="coupon-icon"><i class="fa-solid fa-ticket"></i></span>
+                  <div class="coupon-text">
+                    <strong>{{ $o->coupon->code }}</strong>
+                    <p>{{ $o->coupon->offer_text }}</p>
+                  </div>
+                  <button type="button" class="code-copy" data-code="{{ $o->coupon->code }}">Copy Code</button>
+                </div>
+              @endif
             </div>
-            <button type="button" class="code-copy" data-code="GRIHHOME">Copy Code</button>
-          </div>
+          @endforeach
         </div>
 
-        <div class="offer_ticket">
-          <article class="ticket-photo">
-            <img src="{{ asset('assets/images/home/jewellery.jpg') }}" alt="Pihu Jewel jewellery offers" loading="lazy" />
-            <div class="ticket-left">
-              <span class="ticket-brand">Pihu Jewel &middot; Jewellery</span>
-              <h4 class="ticket-title">Wear the<br />moment.</h4>
-              <a href="{{ url('categories') }}" class="btn btn-white ticket-cta">
-                Shop Jewellery Offers
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M4 12h16M14 6l6 6-6 6" />
-                </svg>
-              </a>
-            </div>
-            <div class="ticket-save">
-              <small>Save up to</small>
-              <strong>25<sup>%</sup></strong>
-            </div>
-          </article>
-
-          <div class="coupon_box">
-            <span class="coupon-icon"><i class="fa-solid fa-gift"></i></span>
-            <div class="coupon-text">
-              <strong>PIHUSPECIAL</strong>
-              <p>Special savings on selected jewellery styles.</p>
-            </div>
-            <button type="button" class="code-copy" data-code="PIHUSPECIAL">Copy Code</button>
-          </div>
-        </div>
+        @if($sec['offers']->tag)
+          <p class="ticket-note">{{ $sec['offers']->tag }}</p>
+        @endif
       </div>
-
-      <p class="ticket-note">*Terms &amp; conditions apply. Offers valid on selected products.</p>
-    </div>
-  </section>
+    </section>
+  @endif
 
   {{-- ===================== SHOP BY PRICE ===================== --}}
-  <section class="home-secH">
-    <div class="container">
-      <div class="heading">
-        <span>Beautiful Finds, Lovely Prices</span>
-        <h3>Find Your Favourite <span>at Every Price</span></h3>
-        <p>Explore thoughtful picks and beautiful details that fit your budget.</p>
-      </div>
+  @if($sec->has('price') && $priceCoins->isNotEmpty())
+    <section class="home-secH">
+      <div class="container">
+        @include('partials.home-heading', ['s' => $sec['price']])
 
-      <div class="swiper-wrap">
-        <div class="swiper fourSlider" data-mob="2" data-sm="3" data-lg="4" data-xl="5">
-          <div class="swiper-wrapper">
-            @foreach($priceCoins as [$img, $alt, $small, $strong, $title, $text, $premium])
-              <div class="swiper-slide">
-                <a href="{{ url('products') }}" class="price_coin {{ $premium ? 'is-premium' : '' }}">
-                  <figure class="pc-img">
-                    <img src="{{ asset('assets/images/home/' . $img) }}" alt="{{ $alt }}" loading="lazy" />
-                    <span class="pc-chip"><small>{{ $small }}</small><strong>{{ $strong }}</strong></span>
-                  </figure>
-                  <div class="pc-info">
-                    <div class="pc-txt">
-                      <h4>{{ $title }}</h4>
-                      <p>{{ $text }}</p>
+        <div class="swiper-wrap">
+          <div class="swiper fourSlider" data-mob="2" data-sm="3" data-lg="4" data-xl="5">
+            <div class="swiper-wrapper">
+              @foreach($priceCoins as $pc)
+                @php $premium = !$pc->value; @endphp
+                <div class="swiper-slide">
+                  <a href="{{ route('products', ['price_quick' => $premium ? 'premium' : $pc->value]) }}"
+                    class="price_coin {{ $premium ? 'is-premium' : '' }}">
+                    <figure class="pc-img">
+                      <img src="{{ $pc->image_url }}" alt="{{ $pc->title }}" loading="lazy" />
+                      <span
+                        class="pc-chip"><small>{{ $premium ? 'Explore' : 'Under' }}</small><strong>{{ $premium ? 'Premium' : '₹' . number_format($pc->value) }}</strong></span>
+                    </figure>
+                    <div class="pc-info">
+                      <div class="pc-txt">
+                        <h4>{{ $pc->title }}</h4>
+                        <p>{{ $pc->text }}</p>
+                      </div>
+                      <span class="pc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                     </div>
-                    <span class="pc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                  </div>
-                </a>
-              </div>
-            @endforeach
+                  </a>
+                </div>
+              @endforeach
+            </div>
           </div>
+          @include('partials.swiper-arrows')
         </div>
-        @include('partials.swiper-arrows')
       </div>
-    </div>
-  </section>
+    </section>
+  @endif
 
   {{-- ===================== OCCASIONS ===================== --}}
-  @if($occasionTiles->isNotEmpty())
+  @if($sec->has('occasions') && $occasionTiles->isNotEmpty())
     <section class="home-secG">
       <div class="container">
         <div class="occ-wrap">
           <div class="occ-media">
-            <img src="{{ asset('assets/images/home/moments.jpg') }}" alt="Celebrate every moment beautifully"
-              loading="lazy" />
+            <img src="{{ $sec['occasions']->image_url ?: asset('assets/images/home/moments.jpg') }}"
+              alt="{{ $sec['occasions']->title }}" loading="lazy" />
             <span class="occ-caption">{{ $occasionTiles->take(4)->pluck('title')->implode(' · ') }}</span>
           </div>
 
           <div class="occ-right">
-            <div class="heading">
-              <span>Made for every moment</span>
-              <h3>Celebrate Every <br /><span>Moment Beautifully</span></h3>
-              <p>From festive home accents to jewellery for special occasions, find thoughtful pieces for life's most
-                beautiful moments.</p>
-            </div>
+            @include('partials.home-heading', ['s' => $sec['occasions'], 'br' => true])
 
             <div class="swiper-wrap">
               <div class="swiper fourSlider" data-mob="2" data-sm="2" data-lg="3" data-xl="3">
@@ -497,100 +394,108 @@
   @endif
 
   {{-- ===================== VIDEO BANNER ===================== --}}
-  <section class="home-secJ">
-    <div class="vid-bg">
-      <video src="{{ asset('assets/video/video.mp4') }}" autoplay muted loop playsinline preload="metadata"></video>
-    </div>
+  @if($sec->has('video') && $sec['video']->video_url)
+    @php $vid = $sec['video']; @endphp
+    <section class="home-secJ">
+      <div class="vid-bg">
+        <video src="{{ $vid->video_url }}" autoplay muted loop playsinline preload="metadata"></video>
+      </div>
 
-    <div class="container">
-      <div class="vid-content">
-        <span class="vid-eyebrow">Crafted for Beautiful Moments</span>
-        <h2 class="vid-title">Beautifully Made,<br />Beautifully Worn</h2>
-        <p class="vid-desc">
-          From thoughtful details that make a house feel like home to jewellery that completes a special moment,
-          discover pieces chosen to be part of your everyday and your celebrations.
-        </p>
-        <div class="vid-btns">
-          <a href="{{ url('categories') }}" class="btn btn-white">Shop Home &amp; Living</a>
-          <a href="{{ url('categories') }}" class="btn btn-outline-white">Explore Jewellery</a>
+      <div class="container">
+        <div class="vid-content">
+          @if($vid->eyebrow)<span class="vid-eyebrow">{{ $vid->eyebrow }}</span>@endif
+          <h2 class="vid-title">{!! nl2br(e($vid->title)) !!}</h2>
+          @if($vid->description)
+          <p class="vid-desc">{{ $vid->description }}</p>@endif
+          @if(filled($vid->button_text) || filled($vid->button_2_text))
+            <div class="vid-btns">
+              @if(filled($vid->button_text))
+                <a href="{{ $href($vid->button_url ?: '/products') }}" class="btn btn-white">{{ $vid->button_text }}</a>
+              @endif
+              @if(filled($vid->button_2_text))
+                <a href="{{ $href($vid->button_2_url ?: '/products') }}"
+                  class="btn btn-outline-white">{{ $vid->button_2_text }}</a>
+              @endif
+            </div>
+          @endif
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  @endif
 
   {{-- ===================== HANDCRAFTED ===================== --}}
-  <section class="home-secK">
-    <div class="container">
-      <div class="craft-wrap">
-        <div class="craft-media">
-          <figure class="craft-main">
-            <img src="{{ asset('assets/images/home/banner2.jpg') }}"
-              alt="Handcrafted crochet and handmade décor by Grih Shree" loading="lazy" />
-          </figure>
-          <figure class="craft-sub">
-            <img src="{{ asset('assets/images/home/cat5.png') }}" alt="Handcrafted collection detail" loading="lazy" />
-          </figure>
-          <span class="craft-tag">Grih Shree &middot; Handcrafted</span>
-        </div>
-
-        <div class="craft-right">
-          <div class="heading">
-            <span>A Touch of Artistry</span>
-            <h3>Beautifully Made, <span>Thoughtfully Chosen</span></h3>
-            <p>
-              Discover the charm of handcrafted details, from crochet creations and handmade décor to unique
-              accessories that add character to your everyday spaces.
-            </p>
+  @if($sec->has('handcrafted'))
+    @php $hc = $sec['handcrafted']; @endphp
+    <section class="home-secK">
+      <div class="container">
+        <div class="craft-wrap">
+          <div class="craft-media">
+            @if($hc->image_url)
+              <figure class="craft-main">
+                <img src="{{ $hc->image_url }}" alt="{{ $hc->title }}" loading="lazy" />
+              </figure>
+            @endif
+            @if($hc->image_2_url)
+              <figure class="craft-sub">
+                <img src="{{ $hc->image_2_url }}" alt="{{ $hc->title }}" loading="lazy" />
+              </figure>
+            @endif
+            @if($hc->tag)<span class="craft-tag">{{ $hc->tag }}</span>@endif
           </div>
 
-          <ul class="craft-grid">
-            @foreach($crafts as [$icon, $title, $text])
-              <li class="craft_item">
-                <span class="item-icon"><i class="fa-solid {{ $icon }}"></i></span>
-                <div class="item-txt">
-                  <h4>{{ $title }}</h4>
-                  <p>{{ $text }}</p>
-                </div>
-              </li>
-            @endforeach
-          </ul>
+          <div class="craft-right">
+            @include('partials.home-heading', ['s' => $hc])
 
-          <div class="craft-btn">
-            <a href="{{ url('categories') }}" class="btn btn-primary">Explore Handcrafted Collection</a>
+            @if($crafts->isNotEmpty())
+              <ul class="craft-grid">
+                @foreach($crafts as $c)
+                  <li class="craft_item">
+                    <span class="item-icon"><i class="fa-solid {{ $c->icon }}"></i></span>
+                    <div class="item-txt">
+                      <h4>{{ $c->title }}</h4>
+                      <p>{{ $c->text }}</p>
+                    </div>
+                  </li>
+                @endforeach
+              </ul>
+            @endif
+
+            @if($hc->button_text)
+              <div class="craft-btn">
+                <a href="{{ $href($hc->button_url ?: '/products') }}" class="btn btn-primary">{{ $hc->button_text }}</a>
+              </div>
+            @endif
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  @endif
 
   {{-- ===================== WHY US ===================== --}}
-  <section class="home-secL">
-    <div class="container">
-      <div class="heading">
-        <span>The Difference Is in the Details</span>
-        <h3>A Shopping Experience <span>Made with Care</span></h3>
-        <p>Thoughtful collections, easy discovery and dedicated support come together to make every shopping experience
-          feel special.</p>
-      </div>
+  @if($sec->has('why') && $whyCards->isNotEmpty())
+    <section class="home-secL">
+      <div class="container">
+        @include('partials.home-heading', ['s' => $sec['why']])
 
-      <div class="swiper-wrap">
-        <div class="swiper fourSlider" data-mob="1.2" data-sm="2" data-lg="4" data-xl="4">
-          <div class="swiper-wrapper">
-            @foreach($whyCards as [$icon, $title, $text])
-              <div class="swiper-slide">
-                <div class="why_card">
-                  <span class="why-icon"><i class="fa-solid {{ $icon }}"></i></span>
-                  <h4>{{ $title }}</h4>
-                  <p>{{ $text }}</p>
+        <div class="swiper-wrap">
+          <div class="swiper fourSlider" data-mob="1.2" data-sm="2" data-lg="4" data-xl="4">
+            <div class="swiper-wrapper">
+              @foreach($whyCards as $w)
+                <div class="swiper-slide">
+                  <div class="why_card">
+                    <span class="why-icon"><i class="fa-solid {{ $w->icon }}"></i></span>
+                    <h4>{{ $w->title }}</h4>
+                    <p>{{ $w->text }}</p>
+                  </div>
                 </div>
-              </div>
-            @endforeach
+              @endforeach
+            </div>
           </div>
+          @include('partials.swiper-arrows')
         </div>
-        @include('partials.swiper-arrows')
       </div>
-    </div>
-  </section>
+    </section>
+  @endif
 
   {{-- ===================== REVIEWS ===================== --}}
   @if($homeReviews->isNotEmpty())
@@ -637,76 +542,43 @@
   @endif
 
   {{-- ===================== INSTAGRAM ===================== --}}
-  <section class="home-secN">
-    <div class="container">
-      <div class="heading">
-        <span>Follow Our Journey</span>
-        <h3>A Little Inspiration <span>from Our World</span></h3>
-        <p>Explore our latest collections, styling ideas and beautiful moments from both our creative worlds.</p>
-      </div>
+  @if($sec->has('instagram') && $instaBlocks->isNotEmpty())
+    <section class="home-secN">
+      <div class="container">
+        @include('partials.home-heading', ['s' => $sec['instagram']])
 
-      <div class="insta-grid">
-        @foreach($instaBlocks as $block)
-          <div class="insta_block">
-            <div class="insta-album">
-              @foreach($block['tiles'] as [$img, $alt])
-                <a href="{{ $block['url'] }}" target="_blank" rel="noopener" class="insta-tile"
-                  aria-label="{{ $block['label'] }} on Instagram">
-                  <img src="{{ asset('assets/images/home/' . $img) }}" alt="{{ $alt }}" loading="lazy" />
-                  <span class="tile-over"><i class="fa-brands fa-instagram"></i></span>
-                </a>
-              @endforeach
-            </div>
+        <div class="insta-grid">
+          @foreach($instaBlocks as $block)
+            @php $brand = $block['brand']; @endphp
+            <div class="insta_block">
+              <div class="insta-album">
+                @foreach($block['tiles'] as $tile)
+                  <a href="{{ $brand->instagram_url }}" target="_blank" rel="noopener" class="insta-tile"
+                    aria-label="{{ $brand->name }} on Instagram">
+                    <img src="{{ $tile->image_url }}" alt="{{ $tile->title ?: $brand->name }}" loading="lazy" />
+                    <span class="tile-over"><i class="fa-brands fa-instagram"></i></span>
+                  </a>
+                @endforeach
+              </div>
 
-            <div class="insta-foot">
-              <div class="insta-who">
-                <span class="insta-icon"><i class="fa-brands fa-instagram"></i></span>
-                <div class="insta-name">
-                  <h4>{{ $block['title'] }}</h4>
-                  <span>{{ $block['handle'] }}</span>
+              <div class="insta-foot">
+                <div class="insta-who">
+                  <span class="insta-icon"><i class="fa-brands fa-instagram"></i></span>
+                  <div class="insta-name">
+                    <h4>{{ $brand->name }}</h4>
+                    <span>{{ $brand->instagram_handle }}</span>
+                  </div>
                 </div>
+                <a href="{{ $brand->instagram_url }}" target="_blank" rel="noopener"
+                  class="btn btn-outline-primary insta-btn">Follow on Instagram</a>
               </div>
-              <a href="{{ $block['url'] }}" target="_blank" rel="noopener" class="btn btn-outline-primary insta-btn">Follow
-                on Instagram</a>
             </div>
-          </div>
-        @endforeach
-      </div>
-    </div>
-  </section>
-
-  {{-- ===================== NEWSLETTER ===================== --}}
-  <section class="home-secO">
-    <div class="container">
-      <div class="news-card">
-        <div class="news-content">
-          <div class="heading">
-            <span>A Note from Our World</span>
-            <h3>Beautiful Things Are Worth Sharing</h3>
-            <p>
-              Sign up to discover new arrivals, special collections, festive inspiration and exclusive updates from
-              Grih Shree &amp; Pihu Jewel.
-            </p>
-          </div>
-
-          <form class="form news-form" action="#" method="post" novalidate>
-            @csrf
-            <div class="news-row">
-              <div class="form-group news-field">
-                <input type="email" id="newsEmail" name="email" placeholder=" " autocomplete="email" required />
-                <label for="newsEmail">Enter your email address</label>
-              </div>
-              <button type="submit" class="btn btn-white news-btn">Subscribe <i
-                  class="fa-solid fa-chevron-right"></i></button>
-            </div>
-          </form>
-        </div>
-
-        <div class="news-img">
-          <img src="{{ asset('assets/images/home/jewellery.jpg') }}" alt="Grih Shree and Pihu Jewel" loading="lazy" />
+          @endforeach
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  @endif
+
+  @include('partials.newsletter')
 
 @endsection

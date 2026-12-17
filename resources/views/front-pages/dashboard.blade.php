@@ -30,6 +30,7 @@
   $money = fn($n) => '₹' . number_format((float) $n);
   $firstName = explode(' ', trim((string) $customer->name))[0] ?? '';
   $activeStatuses = ['new', 'pending', 'processing', 'shipped', 'ndr'];
+  $hasReturns = \App\Models\DynamicPage::active()->where('slug', 'returns-exchange')->exists();
 
   $statCards = [
     ['fa-box-open', $stats['total'], 'Total Orders'],
@@ -44,7 +45,7 @@
   <section class="dash-secA">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ url('/') }}">Home</a>
+        <a href="{{ route('home') }}">Home</a>
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         <span class="current">My Account</span>
       </nav>
@@ -79,7 +80,7 @@
                 <p>Track your orders, keep your favourite home and jewellery picks close and update your details in one
                   place.</p>
               </div>
-              <a href="{{ url('products') }}" class="btn btn-white">
+              <a href="{{ route('products') }}" class="btn btn-white">
                 Continue Shopping <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
               </a>
             </div>
@@ -299,7 +300,7 @@
                   <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
                   <h4>No orders to track yet</h4>
                   <p>Once you place an order, you can follow it here.</p>
-                  <a href="{{ url('products') }}" class="btn btn-primary">Start Shopping</a>
+                  <a href="{{ route('products') }}" class="btn btn-primary">Start Shopping</a>
                 </div>
               </div>
             @endif
@@ -317,7 +318,7 @@
                   <i class="fa-solid fa-box-open" aria-hidden="true"></i>
                   <h4>No orders yet</h4>
                   <p>When you place an order, it will show up here.</p>
-                  <a href="{{ url('products') }}" class="btn btn-primary">Start Shopping</a>
+                  <a href="{{ route('products') }}" class="btn btn-primary">Start Shopping</a>
                 </div>
               @else
                 <form class="form orders-bar" action="#" method="get">
@@ -447,8 +448,8 @@
                     if ($o->invoice) {
                       $actions[] = ['btn btn-outline-primary btn-sm', 'fa-file-invoice', 'Download Invoice', route('account.orders.invoice', $o->id), ''];
                     }
-                    if ($o->status === 'delivered') {
-                      $actions[] = ['btn btn-outline-primary btn-sm', 'fa-rotate-left', 'Return / Exchange', url('returns-exchange'), ''];
+                    if ($o->status === 'delivered' && $hasReturns) {
+                      $actions[] = ['btn btn-outline-primary btn-sm', 'fa-rotate-left', 'Return / Exchange', route('page.show', 'returns-exchange'), ''];
                     }
                     $actions[] = ['btn btn-outline-primary btn-sm', 'fa-headset', 'Need Help?', route('contact'), ''];
                   @endphp
@@ -620,7 +621,7 @@
                 <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 <h4>Your wishlist is empty</h4>
                 <p>Save the home and jewellery pieces you love and find them here.</p>
-                <a href="{{ url('products') }}" class="btn btn-primary">Explore Collection</a>
+                <a href="{{ route('products') }}" class="btn btn-primary">Explore Collection</a>
               </div>
             </div>
           </div>

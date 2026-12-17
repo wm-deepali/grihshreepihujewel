@@ -67,6 +67,18 @@ $(function () {
       $content.children(".tabs").removeClass("active");
     }
   });
+  
+  $(".faq-secA .tab-nav li").on("click", function () {
+  var tab = $(this).data("tab");
+  var $wrap = $(this).closest(".faq-secA");
+  var $target = $wrap.find('.tab-nav-content > .tabs[data-tab="' + tab + '"]');
+
+  $(this).addClass("active").siblings().removeClass("active");
+
+  if ($target.length) {
+    $target.addClass("active").siblings(".tabs").removeClass("active");
+  }
+});
 
   $(document).on("click", "[data-scrollTo]", function () {
     var headerheight =

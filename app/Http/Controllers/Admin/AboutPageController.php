@@ -3,21 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AboutItem;
 use App\Models\AboutSection;
 use App\Traits\StoresHomeImages;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class AboutPageController extends Controller
 {
     use StoresHomeImages;
 
-    private const IMAGE_FIELDS = ['image', 'image_2'];
+    private const IMAGE_FIELDS = ['image', 'image2'];
 
     public function index()
     {
-        $sections = AboutSection::withCount('items')->get()->keyBy('key');
+        // all sections (active or not), keyed by `key`
+        $sections = AboutSection::all()->keyBy('key');
 
         return view('admin.about.index', compact('sections'));
     }
@@ -26,7 +25,7 @@ class AboutPageController extends Controller
     {
         $cfg = $this->config($key);
 
-        $section = AboutSection::with('items')->firstOrNew(['key' => $key]);
+        $section = AboutSection::firstOrNew(['key' => $key]);
 
         return view('admin.about.edit', compact('key', 'cfg', 'section'));
     }
@@ -41,6 +40,7 @@ class AboutPageController extends Controller
 
         $data = $request->only(array_diff($cfg['fields'], self::IMAGE_FIELDS));
         $data['status'] = $request->boolean('status');
+        $data['sort_order'] = (int) array_search($key, array_keys(AboutSection::SECTIONS));
 
         foreach (array_intersect(self::IMAGE_FIELDS, $cfg['fields']) as $field) {
             if ($request->hasFile($field)) {
@@ -49,35 +49,56 @@ class AboutPageController extends Controller
             }
         }
 
-        DB::transaction(function () use ($section, $data, $cfg, $request, $key) {
-            $section->fill($data)->save();
+        if (!empty($cfg['items'])) {
+            $data['items'] = $this->buildItems($request, $cfg['items'], $section);
+        }
 
-            // items: rebuild from the submitted rows (row order = display order)
-            AboutItem::where('section_key', $key)->delete();
-
-            foreach (array_keys($cfg['groups'] ?? []) as $group) {
-                $order = 0;
-                foreach ((array) $request->input("items.$group", []) as $row) {
-                    if (blank($row['title'] ?? null)) {
-                        continue;   // skip empty rows
-                    }
-
-                    AboutItem::create([
-                        'section_key' => $key,
-                        'group_key' => $group,
-                        'title' => $row['title'],
-                        'description' => $row['description'] ?? null,
-                        'icon' => $row['icon'] ?? null,
-                        'value' => $row['value'] ?? null,
-                        'link' => $row['link'] ?? null,
-                        'sort_order' => ++$order,
-                        'status' => true,
-                    ]);
-                }
-            }
-        });
+        $section->fill($data)->save();
 
         return redirect()->route('admin.about.edit', $key)->with('success', $cfg['label'] . ' saved successfully.');
+    }
+
+    // repeated rows -> array for the `items` JSON column (row order = display order)
+    private function buildItems(Request $request, array $ic, AboutSection $section): array
+    {
+        $hasImage = in_array('image', $ic['fields']);
+        $oldImages = collect($section->items ?? [])->pluck('image')->filter()->values();
+
+        $items = [];
+
+        foreach ((array) $request->input('items', []) as $i => $row) {
+            if (blank($row[$ic['primary']] ?? null)) {
+                continue;   // skip empty rows
+            }
+
+            $item = [];
+            foreach ($ic['fields'] as $f) {
+                if ($f !== 'image') {
+                    $item[$f] = $row[$f] ?? null;
+                }
+            }
+
+            if ($hasImage) {
+                if ($request->hasFile("items.$i.image")) {
+                    $item['image'] = $this->compressAndStore($request->file("items.$i.image"), 'about', 1000);
+                } else {
+                    // keep the saved image, but only if it really belongs to this section
+                    $kept = $row['image_old'] ?? null;
+                    $item['image'] = $oldImages->contains($kept) ? $kept : null;
+                }
+            }
+
+            $items[] = $item;
+        }
+
+        // images no longer used (row removed or image replaced)
+        if ($hasImage) {
+            $used = collect($items)->pluck('image')->filter();
+
+            $oldImages->diff($used)->each(fn($path) => $this->deleteStored($path));
+        }
+
+        return $items;
     }
 
     private function config(string $key): array
@@ -95,21 +116,27 @@ class AboutPageController extends Controller
 
         foreach ($cfg['fields'] as $f) {
             $rules[$f] = match ($f) {
-                'image', 'image_2' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-                'btn_link' => $link,
+                'image', 'image2' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+                'button_1_url', 'button_2_url' => $link,
                 'title' => 'required|string|max:255',
-                'description', 'description_2', 'description_3' => 'nullable|string|max:1500',
+                'description' => 'nullable|string|max:1500',
+                'body' => 'nullable|string|max:3000',
                 default => 'nullable|string|max:160',
             };
         }
 
-        foreach (($cfg['groups'] ?? []) as $g => $gc) {
-            $rules["items.$g"] = 'nullable|array|max:' . ($gc['max'] ?? 12);
+        if (!empty($cfg['items'])) {
+            $ic = $cfg['items'];
 
-            foreach ($gc['fields'] as $f) {
-                $rules["items.$g.*.$f"] = match ($f) {
-                    'description' => 'nullable|string|max:500',
-                    'link' => $link,
+            $rules['items'] = 'nullable|array|max:' . ($ic['max'] ?? 12);
+            $rules['items.*.image_old'] = 'nullable|string|max:255';
+
+            foreach ($ic['fields'] as $f) {
+                $rules["items.*.$f"] = match ($f) {
+                    'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+                    'url' => $link,
+                    'text' => 'nullable|string|max:500',
+                    'number' => 'nullable|integer|min:0|max:9999999',
                     'icon' => ['nullable', 'string', 'max:60', 'regex:/^[a-z0-9\- ]+$/i'],
                     default => 'nullable|string|max:160',
                 };

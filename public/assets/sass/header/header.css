@@ -4313,20 +4313,20 @@ header .header-wrapper .colB .menu-list .hasDrop .drop-menu {
   position: absolute;
   top: 100%;
   left: 50%;
-  width: 270px;
+  width: 230px;
 }
 @media only screen and (max-width: 1024px) {
   header .header-wrapper .colB .menu-list .hasDrop .drop-menu {
-    width: 230px;
+    width: 200px;
   }
 }
 header .header-wrapper .colB .menu-list .hasDrop .drop-menu {
   margin: 0;
-  padding: 10px 22px;
+  padding: 8px 20px;
 }
 @media only screen and (max-width: 1024px) {
   header .header-wrapper .colB .menu-list .hasDrop .drop-menu {
-    padding: 8px 16px;
+    padding: 6px 16px;
   }
 }
 header .header-wrapper .colB .menu-list .hasDrop .drop-menu {
@@ -4340,13 +4340,20 @@ header .header-wrapper .colB .menu-list .hasDrop .drop-menu {
   transform: translate3d(-50%, 10px, 0);
   transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
 }
+header .header-wrapper .colB .menu-list .hasDrop .drop-menu li {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
 header .header-wrapper .colB .menu-list .hasDrop .drop-menu li a {
   display: block;
-  padding: 9px 0;
+  padding: 7px 0;
 }
 @media only screen and (max-width: 1024px) {
   header .header-wrapper .colB .menu-list .hasDrop .drop-menu li a {
-    padding: 7px 0;
+    padding: 6px 0;
   }
 }
 header .header-wrapper .colB .menu-list .hasDrop .drop-menu li a {
@@ -4354,6 +4361,7 @@ header .header-wrapper .colB .menu-list .hasDrop .drop-menu li a {
   font-family: "Poppins";
   font-size: 14px;
   font-weight: 400;
+  line-height: 1.4;
   white-space: nowrap;
 }
 @media only screen and (max-width: 1024px) {
@@ -4383,7 +4391,7 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu {
   top: 100%;
   left: 50%;
   right: auto;
-  width: 1320px;
+  width: 1400px;
   max-width: calc(100vw - 48px);
 }
 @media only screen and (max-width: 1024px) {
@@ -4392,7 +4400,23 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu {
   }
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu {
-  overflow: visible;
+  max-height: calc(100vh - 184px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+header .header-wrapper .colB .menu-list .hasMega .mega-menu::-webkit-scrollbar {
+  width: 3px;
+  background: #f2f2f2;
+  height: 3px;
+}
+header .header-wrapper .colB .menu-list .hasMega .mega-menu::-webkit-scrollbar-track {
+  box-shadow: none;
+}
+header .header-wrapper .colB .menu-list .hasMega .mega-menu::-webkit-scrollbar-thumb {
+  background-color: #c9c9c9;
+  border-radius: 8px;
+}
+header .header-wrapper .colB .menu-list .hasMega .mega-menu {
   background: #fff;
   color: var(--text);
   border-top: 2px solid var(--primary);
@@ -4409,16 +4433,16 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu > .container-fluid {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 22px 32px 26px;
+  padding: 22px 32px 8px;
 }
 @media only screen and (max-width: 1280px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu > .container-fluid {
-    padding: 20px 26px 22px;
+    padding: 20px 26px 6px;
   }
 }
 @media only screen and (max-width: 1024px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu > .container-fluid {
-    padding: 16px 18px 18px;
+    padding: 16px 18px 6px;
   }
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .half-head {
@@ -4514,6 +4538,25 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .half-head .head-lin
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col {
   min-width: 0;
+  padding-bottom: 18px;
+}
+@media only screen and (max-width: 1280px) {
+  header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col {
+    padding-bottom: 14px;
+  }
+}
+@media only screen and (max-width: 1024px) {
+  header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col {
+    padding-bottom: 12px;
+  }
+}
+@supports (grid-template-rows: subgrid) {
+  header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    align-content: start;
+  }
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title {
   display: block;
@@ -4522,7 +4565,7 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title
   border-bottom: 1px solid rgba(0, 0, 0, 0.16);
   color: var(--black);
   font-family: "Poppins";
-  font-size: 16px;
+  font-size: 14px;
 }
 @media only screen and (max-width: 1280px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title {
@@ -4537,14 +4580,10 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title {
   font-weight: 500;
   line-height: 1.4;
-  white-space: nowrap;
-}
-@media only screen and (max-width: 1280px) {
-  header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title {
-    white-space: normal;
-  }
-}
-header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   transition: color 0.25s ease;
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col a.col-title:hover {
@@ -4554,6 +4593,11 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li {
+  margin: 0;
+  padding: 0;
+  line-height: 1;
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a {
   display: block;
@@ -4575,14 +4619,10 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a {
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a {
   font-weight: 400;
   line-height: 1.4;
-  white-space: nowrap;
-}
-@media only screen and (max-width: 1280px) {
-  header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a {
-    white-space: normal;
-  }
-}
-header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   transition: transform 0.25s ease, color 0.25s ease;
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a:hover {
@@ -4594,6 +4634,7 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .mega-halve
   grid-template-columns: 1fr 1fr;
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .mega-half {
+  min-width: 0;
   background: transparent;
   border: 0;
 }
@@ -4629,21 +4670,22 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .mega-half.
 header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .half-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 20px;
+  gap: 0 20px;
+  align-content: start;
 }
 @media only screen and (max-width: 1280px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .half-grid {
-    gap: 14px 14px;
+    gap: 0 14px;
   }
 }
 @media only screen and (max-width: 1024px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .half-grid {
-    gap: 12px 10px;
+    gap: 0 10px;
   }
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: 36px;
 }
 @media only screen and (max-width: 1280px) {
@@ -4663,18 +4705,19 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-mai
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 24px;
   align-content: start;
 }
 @media only screen and (max-width: 1280px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-grid {
-    gap: 14px 16px;
+    gap: 0 16px;
   }
 }
 @media only screen and (max-width: 1024px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-grid {
-    gap: 12px 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 12px;
   }
 }
 header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-grid.cols-4 {
@@ -4833,7 +4876,7 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-feature:hover:
 @media (max-height: 820px) {
   header .header-wrapper .colB .menu-list .hasMega .mega-menu > .container-fluid {
     padding-top: 14px;
-    padding-bottom: 16px;
+    padding-bottom: 6px;
   }
   header .header-wrapper .colB .menu-list .hasMega .mega-menu .half-head {
     margin-bottom: 12px;
@@ -4842,18 +4885,15 @@ header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-feature:hover:
   header .header-wrapper .colB .menu-list .hasMega .mega-menu .half-head h4 {
     font-size: 18px;
   }
+  header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col {
+    padding-bottom: 10px;
+  }
   header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col .col-title {
     margin-bottom: 5px;
     padding-bottom: 5px;
   }
   header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-col ul li a {
     padding: 2px 0;
-  }
-  header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-all .half-grid {
-    gap: 10px 18px;
-  }
-  header .header-wrapper .colB .menu-list .hasMega .mega-menu.mega-brand .mega-grid {
-    gap: 12px 24px;
   }
   header .header-wrapper .colB .menu-list .hasMega .mega-menu .mega-feature {
     min-height: 200px;
@@ -4899,6 +4939,7 @@ header .header-wrapper .colC {
 @media only screen and (max-width: 540px) {
   header .header-wrapper .colC {
     gap: 14px;
+    margin-right: 10px;
   }
 }
 header .header-wrapper .colC .action-link {

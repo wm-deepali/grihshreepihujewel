@@ -36,7 +36,7 @@
     <div class="container">
 
       <ul class="crumb">
-        <li><a href="{{ url('/') }}">Home</a></li>
+        <li><a href="{{ route('home') }}">Home</a></li>
         <li><i class="fa-solid fa-chevron-right"></i></li>
         @foreach($crumbs as [$label, $url])
           <li><a href="{{ $url }}">{{ $label }}</a></li>
@@ -139,7 +139,8 @@
               <p class="price-save" @if(!$pct) style="display:none" @endif><i class="fa-solid fa-tags"></i> You save
                 <b>₹{{ number_format($product->mrp - $product->price) }}</b>
               </p>
-              @if($taxNote)<p class="price-tax">{{ $taxNote }}</p>@endif
+              @if($taxNote)
+              <p class="price-tax">{{ $taxNote }}</p>@endif
             </div>
           </div>
 
@@ -962,6 +963,7 @@
                 : res.in_wishlist !== undefined ? !!res.in_wishlist
                   : !$b.hasClass("is-active");
             setWish($b, on);
+            if (res.tracking_events) fireTrackingEvents(res.tracking_events);
             if (res.count !== undefined) $(".wishlist-count").text(res.count);
             notify("success", on ? "Added to Wishlist" : "Removed from Wishlist", $b.closest(".detail-info").find("h1").text());
           })
@@ -1072,8 +1074,12 @@
         })
           .done(function (res) {
             if (!res.status) return notify("error", "Could not add", res.message);
-            $(document).trigger("cart:updated", [res]);   // header count / mini cart is event se update karo
-            if (goToCart) { window.location.href = CART_URL; return; }
+            if (goToCart) {
+              $(document).trigger("cart:updated", [$.extend({}, res, { open: false })]);
+              setTimeout(function () { window.location.href = window.SHOP.cartUrl; }, 300);
+              return;
+            }
+            $(document).trigger("cart:updated", [res]);
             notify("success", "Added to Cart", $btn.data("name") + " has been added to your cart.");
           })
           .fail(function (xhr) {
@@ -1197,4 +1203,9 @@
 
     })();
   </script>
+  @if(!empty($viewItemScript))
+    <script>
+      {!! $viewItemScript !!}
+    </script>
+  @endif
 @endpush

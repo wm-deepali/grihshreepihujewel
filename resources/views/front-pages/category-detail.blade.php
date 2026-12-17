@@ -10,8 +10,8 @@
   $sortOptions = [['recommended', 'Recommended'], ['newest', 'New Arrivals'], ['sold', 'Best Selling'], ['rating', 'Customer Rating'], ['discount', 'Biggest Discount'], ['low', 'Price: Low to High'], ['high', 'Price: High to Low']];
 
   $priceRanges = [['0-1000', 'Under ₹1,000'], ['1000-2500', '₹1,000 – ₹2,500'], ['2500-5000', '₹2,500 – ₹5,000'], ['5000-10000', '₹5,000 – ₹10,000'], ['10000+', 'Above ₹10,000']];
-  $ratings     = [['4.5', '4.5 & Above'], ['4', '4.0 & Above'], ['3', '3.0 & Above']];
-  $discounts   = [['10', '10% & Above'], ['20', '20% & Above'], ['30', '30% & Above']];
+  $ratings = [['4.5', '4.5 & Above'], ['4', '4.0 & Above'], ['3', '3.0 & Above']];
+  $discounts = [['10', '10% & Above'], ['20', '20% & Above'], ['30', '30% & Above']];
 
   $infoItems = [
     ['fa-wand-magic-sparkles', 'Thoughtfully Curated', 'Collections selected with care for your home and personal style.'],
@@ -29,7 +29,7 @@
   <section class="product-banner">
     <div class="container">
       <ul class="crumb">
-        <li><a href="{{ url('/') }}">Home</a></li>
+        <li><a href="{{ route('home') }}">Home</a></li>
         <li><i class="fa-solid fa-chevron-right"></i></li>
         @if($category->parent)
           <li><a href="{{ route('category.show', $category->parent->slug) }}">{{ $category->parent->name }}</a></li>
@@ -42,7 +42,9 @@
         <div class="banner-content">
           <span class="eyebrow">{{ $category->parent->name ?? 'Shop by Category' }}</span>
           <h1 class="banner-title">{{ $category->name }}</h1>
-          <p class="banner-desc">{{ $category->sub_title ?: 'Explore our ' . $category->name . ' collection, thoughtfully curated for you.' }}</p>
+          <p class="banner-desc">
+            {{ $category->sub_title ?: 'Explore our ' . $category->name . ' collection, thoughtfully curated for you.' }}
+          </p>
           <div class="banner-btns">
             <a href="#listing" class="btn btn-primary">Shop All Styles</a>
             @if($bestSellers->isNotEmpty())
@@ -53,16 +55,19 @@
 
         <div class="banner-collage">
           <figure class="col-item col-big">
-            <img src="{{ $category->image ? $category->image_url : asset('assets/images/home/jewellery.jpg') }}" alt="{{ $category->name }}" />
+            <img src="{{ $category->image ? $category->image_url : asset('assets/images/home/jewellery.jpg') }}"
+              alt="{{ $category->name }}" />
             <figcaption class="img-tag">
               <span class="tag-gem"></span>
-              <span class="tag-text"><b>{{ $category->name }}</b>@if($category->sub_title)<small>{{ $category->sub_title }}</small>@endif</span>
+              <span
+                class="tag-text"><b>{{ $category->name }}</b>@if($category->sub_title)<small>{{ $category->sub_title }}</small>@endif</span>
             </figcaption>
           </figure>
           @foreach($collageFallback as $i => $fallback)
             @php $c = $bestSellers[$i] ?? null; @endphp
             <figure class="col-item">
-              <img src="{{ $c['img_url'] ?? asset('assets/images/home/' . $fallback) }}" alt="{{ $c['name'] ?? $category->name }}" />
+              <img src="{{ $c['img_url'] ?? asset('assets/images/home/' . $fallback) }}"
+                alt="{{ $c['name'] ?? $category->name }}" />
             </figure>
           @endforeach
         </div>
@@ -76,9 +81,11 @@
       {{-- subcategory tabs are plain links now (each subcategory has its own page) --}}
       @if($tabs->isNotEmpty())
         <ul class="tab-nav">
-          <li class="{{ $category->id === $root->id ? 'active' : '' }}"><a href="{{ route('category.show', $root->slug) }}">All {{ $root->name }}</a></li>
+          <li class="{{ $category->id === $root->id ? 'active' : '' }}"><a
+              href="{{ route('category.show', $root->slug) }}">All {{ $root->name }}</a></li>
           @foreach($tabs as $t)
-            <li class="{{ $category->id === $t->id ? 'active' : '' }}"><a href="{{ route('category.show', $t->slug) }}">{{ $t->name }}</a></li>
+            <li class="{{ $category->id === $t->id ? 'active' : '' }}"><a
+                href="{{ route('category.show', $t->slug) }}">{{ $t->name }}</a></li>
           @endforeach
         </ul>
       @endif
@@ -91,8 +98,10 @@
           <div class="prod-toolbar">
             <p class="prod-count"><b>{{ $listing->total() }}</b> {{ $listing->total() === 1 ? 'Style' : 'Styles' }}</p>
             <div class="prod-tools">
-              <button type="button" class="tool-btn filter-btn" data-model=".filter-pop"><i class="fa-solid fa-sliders"></i> Filter</button>
-              <button type="button" class="tool-btn sort-btn" data-model=".sort-pop"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort</button>
+              <button type="button" class="tool-btn filter-btn" data-model=".filter-pop"><i
+                  class="fa-solid fa-sliders"></i> Filter</button>
+              <button type="button" class="tool-btn sort-btn" data-model=".sort-pop"><i
+                  class="fa-solid fa-arrow-down-wide-short"></i> Sort</button>
               <div class="prod-sort">
                 <label for="prodSort1">Sort By</label>
                 <div class="sort-box">
@@ -111,16 +120,19 @@
             @forelse($listing as $card)
               @include('partials.product-card', ['p' => $card])
             @empty
-              <p class="prod-empty">No styles match these filters. <a href="{{ url()->current() }}">Clear all filters</a></p>
+              <p class="prod-empty">No styles match these filters. <a href="{{ url()->current() }}">Clear all filters</a>
+              </p>
             @endforelse
           </div>
 
           @if($listing->total() > 0)
             <div class="load-more">
               @if($listing->hasMorePages())
-                <a href="{{ $listing->nextPageUrl() }}" class="btn btn-outline-black" id="loadMore" rel="next">Load More Styles</a>
+                <a href="{{ $listing->nextPageUrl() }}" class="btn btn-outline-black" id="loadMore" rel="next">Load More
+                  Styles</a>
               @endif
-              <p id="loadMoreCount" data-first="{{ $listing->firstItem() }}" data-last="{{ $listing->lastItem() }}" data-total="{{ $listing->total() }}">
+              <p id="loadMoreCount" data-first="{{ $listing->firstItem() }}" data-last="{{ $listing->lastItem() }}"
+                data-total="{{ $listing->total() }}">
                 Showing {{ $listing->firstItem() }}–{{ $listing->lastItem() }} of {{ $listing->total() }} styles
               </p>
             </div>
@@ -151,8 +163,10 @@
             </div>
           </div>
           <div class="swiper-group">
-            <button type="button" class="TestimonialSlider-prev btn-prev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="TestimonialSlider-next btn-next" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="TestimonialSlider-prev btn-prev" aria-label="Previous"><i
+                class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="TestimonialSlider-next btn-next" aria-label="Next"><i
+                class="fa-solid fa-chevron-right"></i></button>
           </div>
         </div>
       </div>
@@ -164,8 +178,10 @@
     <div class="container">
       <div class="info-wrap">
         <div class="info-media">
-          <figure class="info-main"><img src="{{ asset('assets/images/home/moments.jpg') }}" alt="Celebrate every moment beautifully" loading="lazy" /></figure>
-          <figure class="info-sub"><img src="{{ asset('assets/images/home/jewellery.jpg') }}" alt="{{ $category->name }}" loading="lazy" /></figure>
+          <figure class="info-main"><img src="{{ asset('assets/images/home/moments.jpg') }}"
+              alt="Celebrate every moment beautifully" loading="lazy" /></figure>
+          <figure class="info-sub"><img src="{{ asset('assets/images/home/jewellery.jpg') }}" alt="{{ $category->name }}"
+              loading="lazy" /></figure>
           <span class="info-tag">{{ $category->name }}</span>
         </div>
 
@@ -173,14 +189,18 @@
           <div class="heading">
             <span>The Difference Is in the Details</span>
             <h3>A Shopping Experience <span>Made with Care</span></h3>
-            <p>Thoughtful collections, easy discovery and dedicated support come together to make every shopping experience feel special.</p>
+            <p>Thoughtful collections, easy discovery and dedicated support come together to make every shopping
+              experience feel special.</p>
           </div>
 
           <ul class="info-grid">
             @foreach($infoItems as [$icon, $title, $text])
               <li class="info_item">
                 <span class="item-icon"><i class="fa-solid {{ $icon }}"></i></span>
-                <div class="item-txt"><h4>{{ $title }}</h4><p>{{ $text }}</p></div>
+                <div class="item-txt">
+                  <h4>{{ $title }}</h4>
+                  <p>{{ $text }}</p>
+                </div>
               </li>
             @endforeach
           </ul>
@@ -212,47 +232,30 @@
             </div>
           </div>
           <div class="swiper-group">
-            <button type="button" class="TestimonialSlider-prev btn-prev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="TestimonialSlider-next btn-next" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="TestimonialSlider-prev btn-prev" aria-label="Previous"><i
+                class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="TestimonialSlider-next btn-next" aria-label="Next"><i
+                class="fa-solid fa-chevron-right"></i></button>
           </div>
         </div>
       </div>
     </section>
   @endif
 
-  {{-- ===================== NEWSLETTER ===================== --}}
-  <section class="home-secO">
-    <div class="container">
-      <div class="news-card">
-        <div class="news-content">
-          <div class="heading">
-            <span>A Note from Our World</span>
-            <h3>Beautiful Things Are Worth Sharing</h3>
-            <p>Sign up to discover new arrivals, special collections, festive inspiration and exclusive updates from Grih Shree &amp; Pihu Jewel.</p>
-          </div>
-          <form class="form news-form" action="#" method="post" novalidate>
-            @csrf
-            <div class="news-row">
-              <div class="form-group news-field">
-                <input type="email" id="newsEmail" name="email" placeholder=" " autocomplete="email" required />
-                <label for="newsEmail">Enter your email address</label>
-              </div>
-              <button type="submit" class="btn btn-white news-btn">Subscribe <i class="fa-solid fa-chevron-right"></i></button>
-            </div>
-          </form>
-        </div>
-        <div class="news-img"><img src="{{ asset('assets/images/home/jewellery.jpg') }}" alt="Grih Shree and Pihu Jewel" loading="lazy" /></div>
-      </div>
-    </div>
-  </section>
+  @include('partials.newsletter')
 
   {{-- ===================== FILTER POP (inputs belong to #catFilter via form="catFilter") ===================== --}}
   <div class="model filter-pop">
     <button type="button" class="close" aria-label="Close filter">
-      <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M0.5 0.5L25.5 25.5M0.5 25.5L25.5 0.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <path d="M0.5 0.5L25.5 25.5M0.5 25.5L25.5 0.5" stroke="currentColor" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
     </button>
     <div class="model-body">
-      <div class="title"><h4>Filter By</h4></div>
+      <div class="title">
+        <h4>Filter By</h4>
+      </div>
 
       <div class="f-groups">
         {{-- PRICE + RATING + DISCOUNT (single choice) --}}
@@ -261,7 +264,8 @@
             <summary>{{ $title }} <i class="fa-solid fa-chevron-down"></i></summary>
             <ul class="f-list">
               @foreach($items as [$value, $label])
-                <li><label><input type="radio" name="{{ $name }}" form="catFilter" value="{{ $value }}" @checked(request($name) === $value) /> {{ $label }}</label></li>
+                <li><label><input type="radio" name="{{ $name }}" form="catFilter" value="{{ $value }}"
+                      @checked(request($name) === $value) /> {{ $label }}</label></li>
               @endforeach
             </ul>
           </details>
@@ -274,7 +278,8 @@
             <summary>{{ $title }} <i class="fa-solid fa-chevron-down"></i></summary>
             <ul class="f-list">
               @foreach($items as $item)
-                <li><label><input type="checkbox" name="{{ $name }}[]" form="catFilter" value="{{ $item->id }}" @checked(in_array($item->id, (array) request($name, []))) /> {{ $item->name }}</label></li>
+                <li><label><input type="checkbox" name="{{ $name }}[]" form="catFilter" value="{{ $item->id }}"
+                      @checked(in_array($item->id, (array) request($name, []))) /> {{ $item->name }}</label></li>
               @endforeach
             </ul>
           </details>
@@ -285,7 +290,7 @@
           @continue(!$attr->has_values || $attr->values->isEmpty())
           @php
             $isSwatch = str_contains((string) $attr->type, 'color') || str_contains((string) $attr->type, 'swatch');
-            $picked   = (array) request("attr.{$attr->id}", []);
+            $picked = (array) request("attr.{$attr->id}", []);
           @endphp
           <details class="f-group" @if($picked) open @endif>
             <summary>{{ $attr->name }} <i class="fa-solid fa-chevron-down"></i></summary>
@@ -293,7 +298,8 @@
               @foreach($attr->values as $val)
                 <li>
                   <label>
-                    <input type="checkbox" name="attr[{{ $attr->id }}][]" form="catFilter" value="{{ $val->id }}" @checked(in_array($val->id, $picked)) />
+                    <input type="checkbox" name="attr[{{ $attr->id }}][]" form="catFilter" value="{{ $val->id }}"
+                      @checked(in_array($val->id, $picked)) />
                     @if($isSwatch)<i class="f-swatch" style="--c: {{ $val->hex_code }}"></i>@endif
                     {{ $val->value }}
                   </label>
@@ -307,7 +313,8 @@
         <details class="f-group" @if(request()->boolean('in_stock')) open @endif>
           <summary>Availability <i class="fa-solid fa-chevron-down"></i></summary>
           <ul class="f-list">
-            <li><label><input type="checkbox" name="in_stock" form="catFilter" value="1" @checked(request()->boolean('in_stock')) /> In Stock Only</label></li>
+            <li><label><input type="checkbox" name="in_stock" form="catFilter" value="1"
+                  @checked(request()->boolean('in_stock')) /> In Stock Only</label></li>
           </ul>
         </details>
       </div>
@@ -322,10 +329,15 @@
   {{-- ===================== SORT POP (mobile) ===================== --}}
   <div class="model sort-pop">
     <button type="button" class="close" aria-label="Close sort">
-      <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M0.5 0.5L25.5 25.5M0.5 25.5L25.5 0.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <path d="M0.5 0.5L25.5 25.5M0.5 25.5L25.5 0.5" stroke="currentColor" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
     </button>
     <div class="model-body">
-      <div class="title"><h4>Sort By</h4></div>
+      <div class="title">
+        <h4>Sort By</h4>
+      </div>
       <ul class="sort-list">
         @foreach($sortOptions as [$value, $label])
           <li><label><input type="radio" name="SortBy" value="{{ $value }}" @checked(request('sort', 'recommended') === $value) /> {{ $label }}</label></li>
@@ -336,59 +348,59 @@
 @endsection
 
 @push('scripts')
-<script>
-  // ---------- sort: desktop select + mobile popup both submit #catFilter ----------
-  (function () {
-    var form = document.getElementById("catFilter");
-    var select = document.getElementById("prodSort1");
-    if (!form || !select) return;
+  <script>
+    // ---------- sort: desktop select + mobile popup both submit #catFilter ----------
+    (function () {
+      var form = document.getElementById("catFilter");
+      var select = document.getElementById("prodSort1");
+      if (!form || !select) return;
 
-    select.addEventListener("change", function () { form.submit(); });
+      select.addEventListener("change", function () { form.submit(); });
 
-    document.querySelectorAll('input[name="SortBy"]').forEach(function (radio) {
-      radio.addEventListener("change", function () {
-        select.value = radio.value;
-        form.submit();
+      document.querySelectorAll('input[name="SortBy"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          select.value = radio.value;
+          form.submit();
+        });
       });
-    });
-  })();
+    })();
 
-  // ---------- load more: appends the next page without reloading (plain link works without JS) ----------
-  (function () {
-    var btn = document.getElementById("loadMore");
-    var grid = document.querySelector(".prod-grid");
-    var info = document.getElementById("loadMoreCount");
-    if (!btn || !grid) return;
-    var first = info ? info.dataset.first : 1;
+    // ---------- load more: appends the next page without reloading (plain link works without JS) ----------
+    (function () {
+      var btn = document.getElementById("loadMore");
+      var grid = document.querySelector(".prod-grid");
+      var info = document.getElementById("loadMoreCount");
+      if (!btn || !grid) return;
+      var first = info ? info.dataset.first : 1;
 
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (btn.classList.contains("is-loading")) return;
-      btn.classList.add("is-loading");
-      btn.textContent = "Loading…";
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (btn.classList.contains("is-loading")) return;
+        btn.classList.add("is-loading");
+        btn.textContent = "Loading…";
 
-      fetch(btn.href, { headers: { "X-Requested-With": "XMLHttpRequest" } })
-        .then(function (r) { return r.text(); })
-        .then(function (html) {
-          var doc = new DOMParser().parseFromString(html, "text/html");
-          doc.querySelectorAll(".prod-grid > *").forEach(function (node) { grid.appendChild(node); });
+        fetch(btn.href, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, "text/html");
+            doc.querySelectorAll(".prod-grid > *").forEach(function (node) { grid.appendChild(node); });
 
-          var nextInfo = doc.getElementById("loadMoreCount");
-          if (info && nextInfo) {
-            info.textContent = "Showing " + first + "–" + nextInfo.dataset.last + " of " + nextInfo.dataset.total + " styles";
-          }
+            var nextInfo = doc.getElementById("loadMoreCount");
+            if (info && nextInfo) {
+              info.textContent = "Showing " + first + "–" + nextInfo.dataset.last + " of " + nextInfo.dataset.total + " styles";
+            }
 
-          var nextBtn = doc.getElementById("loadMore");
-          if (nextBtn) {
-            btn.href = nextBtn.getAttribute("href");
-            btn.textContent = "Load More Styles";
-            btn.classList.remove("is-loading");
-          } else {
-            btn.remove();
-          }
-        })
-        .catch(function () { window.location.href = btn.href; });
-    });
-  })();
-</script>
+            var nextBtn = doc.getElementById("loadMore");
+            if (nextBtn) {
+              btn.href = nextBtn.getAttribute("href");
+              btn.textContent = "Load More Styles";
+              btn.classList.remove("is-loading");
+            } else {
+              btn.remove();
+            }
+          })
+          .catch(function () { window.location.href = btn.href; });
+      });
+    })();
+  </script>
 @endpush

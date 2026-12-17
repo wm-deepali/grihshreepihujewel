@@ -301,6 +301,12 @@
                 </div>
             </div>
 
+            @if (session('success'))
+                <div class="info-banner" style="background:var(--green-bg);border-color:#b7dccf;color:var(--green)">
+                    <i class="fa fa-check-circle"></i> {{ session('success') }}
+                </div>
+            @endif
+
             <!-- Info banner -->
             <div class="info-banner">
                 <i class="fa fa-info-circle"></i>
@@ -331,25 +337,9 @@
                     </div>
                 </div>
 
-                <!-- 1. Newsletter Subscribers -->
-                <div class="widget-card">
-                    <div class="widget-head">
-                        <div class="widget-icon wi-accent"><i class="fa fa-envelope-o"></i></div>
-                        <div>
-                            <div style="display:flex;align-items:center;gap:8px">
-                                <span class="widget-num">5</span>
-                                <span class="widget-title">Newsletter Subscribers</span>
-                            </div>
-                            <span class="type-badge tb-mixed"><i class="fa fa-list"></i> List</span>
-                        </div>
-                    </div>
-                    <div style="font-size:12px;color:var(--text-hint)">Emails collected from the homepage subscribe
-                        form, with CSV export.</div>
-                    <div class="widget-actions">
-                        <a href="{{ route('admin.subscribers.index') }}" class="btn-manage"><i
-                                class="fa fa-eye"></i> View</a>
-                    </div>
-                </div>
+                <!-- Brand panels, offers, price, occasions, video, handcrafted, why us, instagram -->
+                @include('admin.home.content._cards')
+
 
             </div>
 
