@@ -11,7 +11,7 @@ $logo-h-1024: 82px
 $logo-h-991: 66px
 $logo-h-768: 60px
 $logo-h-540: 54px
-$mega-w: 1320px
+$mega-w: 1400px
 
 @mixin hdr-solid
   background: var(--white)
@@ -295,13 +295,13 @@ header
             position: absolute
             top: 100%
             left: 50%
-            width: 270px
+            width: 230px
             @include media(1024)
-              width: 230px
+              width: 200px
             margin: 0
-            padding: 10px 22px
+            padding: 8px 20px
             @include media(1024)
-              padding: 8px 16px
+              padding: 6px 16px
             background: #fff
             border-top: 2px solid var(--primary)
             box-shadow: rgba(0, 0, 0, 0.14) 0px 20px 40px
@@ -311,22 +311,29 @@ header
             pointer-events: none
             transform: translate3d(-50%, 10px, 0)
             transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s
-            li a
+            li
               display: block
-              padding: 9px 0
-              @include media(1024)
+              margin: 0
+              padding: 0
+              border: 0
+              line-height: 1
+              a
+                display: block
                 padding: 7px 0
-              color: var(--text)
-              font-family: $Poppins
-              font-size: 14px
-              font-weight: 400
-              white-space: nowrap
-              @include media(1024)
-                font-size: 13px
-              transition: transform 0.25s ease, color 0.25s ease
-              &:hover
-                transform: translateX(6px)
-                color: var(--primary)
+                @include media(1024)
+                  padding: 6px 0
+                color: var(--text)
+                font-family: $Poppins
+                font-size: 14px
+                font-weight: 400
+                line-height: 1.4
+                white-space: nowrap
+                @include media(1024)
+                  font-size: 13px
+                transition: transform 0.25s ease, color 0.25s ease
+                &:hover
+                  transform: translateX(6px)
+                  color: var(--primary)
           &:hover .drop-menu
             opacity: 1
             visibility: visible
@@ -344,7 +351,10 @@ header
             max-width: calc(100vw - 48px)
             @include media(1024)
               max-width: calc(100vw - 32px)
-            overflow: visible
+            max-height: calc(100vh - #{$hdr-h + $top-h + 16px})
+            overflow-x: hidden
+            overflow-y: auto
+            @include scrollbar(3px, #f2f2f2, #c9c9c9, 8px)
             background: #fff
             color: var(--text)
             border-top: 2px solid var(--primary)
@@ -360,11 +370,11 @@ header
               width: 100%
               max-width: none
               margin: 0
-              padding: 22px 32px 26px
+              padding: 22px 32px 8px
               @include media(1280)
-                padding: 20px 26px 22px
+                padding: 20px 26px 6px
               @include media(1024)
-                padding: 16px 18px 18px
+                padding: 16px 18px 6px
             .half-head
               display: flex
               align-items: center
@@ -425,6 +435,17 @@ header
                     transform: translateX(5px)
             .mega-col
               min-width: 0
+              padding-bottom: 18px
+              @include media(1280)
+                padding-bottom: 14px
+              @include media(1024)
+                padding-bottom: 12px
+              // ek row ke saare titles/lists aligned rahenge
+              @supports (grid-template-rows: subgrid)
+                display: grid
+                grid-row: span 2
+                grid-template-rows: subgrid
+                align-content: start
               .col-title
                 display: block
                 margin-bottom: 8px
@@ -432,16 +453,18 @@ header
                 border-bottom: 1px solid rgba(0, 0, 0, 0.16)
                 color: var(--black)
                 font-family: $Poppins
-                font-size: 16px
+                font-size: 14px
                 @include media(1280)
                   font-size: 14px
                 @include media(1024)
                   font-size: 12px
                 font-weight: 500
                 line-height: 1.4
-                white-space: nowrap
-                @include media(1280)
-                  white-space: normal
+                // sirf space pe wrap, shabd kabhi nahi tutega
+                white-space: normal
+                overflow-wrap: normal
+                word-break: normal
+                hyphens: manual
                 transition: color 0.25s ease
               a.col-title:hover
                 color: var(--primary)
@@ -449,30 +472,36 @@ header
                 margin: 0
                 padding: 0
                 list-style: none
-                li a
-                  display: block
-                  padding: 3px 0
-                  color: var(--text)
-                  font-family: $Poppins
-                  font-size: 13.5px
-                  @include media(1280)
-                    font-size: 13px
-                  @include media(1024)
-                    font-size: 12px
-                  font-weight: 400
-                  line-height: 1.4
-                  white-space: nowrap
-                  @include media(1280)
+                li
+                  margin: 0
+                  padding: 0
+                  line-height: 1
+                  a
+                    display: block
+                    padding: 3px 0
+                    color: var(--text)
+                    font-family: $Poppins
+                    font-size: 13.5px
+                    @include media(1280)
+                      font-size: 13px
+                    @include media(1024)
+                      font-size: 12px
+                    font-weight: 400
+                    line-height: 1.4
                     white-space: normal
-                  transition: transform 0.25s ease, color 0.25s ease
-                  &:hover
-                    transform: translateX(5px)
-                    color: var(--primary)
+                    overflow-wrap: normal
+                    word-break: normal
+                    hyphens: manual
+                    transition: transform 0.25s ease, color 0.25s ease
+                    &:hover
+                      transform: translateX(5px)
+                      color: var(--primary)
             &.mega-all
               .mega-halves
                 display: grid
                 grid-template-columns: 1fr 1fr
               .mega-half
+                min-width: 0
                 background: transparent
                 border: 0
                 &.half-home
@@ -491,15 +520,16 @@ header
               .half-grid
                 display: grid
                 grid-template-columns: repeat(3, minmax(0, 1fr))
-                gap: 18px 20px
+                gap: 0 20px
+                align-content: start
                 @include media(1280)
-                  gap: 14px 14px
+                  gap: 0 14px
                 @include media(1024)
-                  gap: 12px 10px
+                  gap: 0 10px
             &.mega-brand
               .mega-inner
                 display: grid
-                grid-template-columns: minmax(0, 1fr) 260px
+                grid-template-columns: minmax(0, 1fr) 240px
                 gap: 36px
                 @include media(1280)
                   grid-template-columns: minmax(0, 1fr) 220px
@@ -511,13 +541,14 @@ header
                 min-width: 0
               .mega-grid
                 display: grid
-                grid-template-columns: repeat(3, minmax(0, 1fr))
-                gap: 18px 24px
+                grid-template-columns: repeat(4, minmax(0, 1fr))
+                gap: 0 24px
                 align-content: start
                 @include media(1280)
-                  gap: 14px 16px
+                  gap: 0 16px
                 @include media(1024)
-                  gap: 12px 10px
+                  grid-template-columns: repeat(3, minmax(0, 1fr))
+                  gap: 0 12px
                 &.cols-4
                   grid-template-columns: repeat(4, minmax(0, 1fr))
             .mega-feature
@@ -620,21 +651,19 @@ header
             @media (max-height: 820px)
               > .container-fluid
                 padding-top: 14px
-                padding-bottom: 16px
+                padding-bottom: 6px
               .half-head
                 margin-bottom: 12px
                 padding-bottom: 8px
                 h4
                   font-size: 18px
+              .mega-col
+                padding-bottom: 10px
               .mega-col .col-title
                 margin-bottom: 5px
                 padding-bottom: 5px
               .mega-col ul li a
                 padding: 2px 0
-              &.mega-all .half-grid
-                gap: 10px 18px
-              &.mega-brand .mega-grid
-                gap: 12px 24px
               .mega-feature
                 min-height: 200px
             @media (max-height: 700px)
@@ -662,6 +691,7 @@ header
         gap: 18px
       @include media(540)
         gap: 14px
+        margin-right: 10px
       .action-link
         position: relative
         display: flex

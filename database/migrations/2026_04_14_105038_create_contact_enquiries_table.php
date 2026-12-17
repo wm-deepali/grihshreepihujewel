@@ -8,16 +8,20 @@ return new class extends Migration {
 
     public function up(): void
     {
-        Schema::create('contact_enquiries', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('phone', 20);
-            $table->string('email');
-            $table->string('type')->nullable();
-            $table->text('message');
-            $table->string('ip_address', 45)->nullable();
-            $table->boolean('is_read')->default(false);
-            $table->timestamps();
+        Schema::create('contact_enquiries', function (Blueprint $t) {
+            $t->id();
+            $t->string('name', 100)->nullable();
+            $t->string('email', 150)->nullable();
+            $t->string('phone', 20)->nullable();
+            $t->string('brand', 100)->nullable();
+            $t->string('topic', 100)->nullable();
+            $t->foreignId('category_id')
+                ->nullable()
+                ->constrained('categories')
+                ->nullOnDelete();
+            $t->text('message')->nullable();
+            $t->string('ip_address', 45)->nullable();
+            $t->timestamps();
         });
     }
 
@@ -25,5 +29,5 @@ return new class extends Migration {
     {
         Schema::dropIfExists('contact_enquiries');
     }
-    
+
 };

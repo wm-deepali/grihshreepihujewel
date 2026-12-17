@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Announcement;
 use App\Models\Cart;
+use App\Models\GoogleSetting;
+use App\Models\OfferModal;
 use App\Models\SeoPage;
 use App\Models\Setting;
 use App\Models\Wishlist;
@@ -57,6 +60,11 @@ class AppServiceProvider extends ServiceProvider
                     'cartCount' => $cart ? (int) $cart->items->sum('quantity') : 0,
                     'wishedIds' => $wishedIds,
                     'wishCount' => count($wishedIds),
+
+                    // top bar messages + welcome popup (admin: Announcements / Offer Modal)
+                    'announcements' => Announcement::where('status', 1)->orderBy('id')->get(['id', 'title', 'link']),
+                    'offerModal' => OfferModal::current(),
+                    'googleSetting' => GoogleSetting::current(),
                 ];
             }
 

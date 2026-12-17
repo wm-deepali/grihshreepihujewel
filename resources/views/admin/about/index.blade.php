@@ -21,7 +21,7 @@
             @endif
 
             <div class="ok-box" style="background:var(--accent-light);color:var(--accent);border-color:#c7cdf5">
-                The top banner of the About page is fixed. Every section below can be edited, and a section set to Inactive is hidden on the site.
+                Every section of the About page can be edited here. A section set to Inactive, or not set yet, is hidden on the site.
             </div>
 
             <div class="section-card">
@@ -43,7 +43,7 @@
                                 <td>{{ $loop->iteration }}</td>
                                 <td><strong>{{ $cfg['label'] }}</strong></td>
                                 <td style="color:var(--text-secondary)">{{ $cfg['where'] }}</td>
-                                <td>{{ $row?->items_count ?? 0 }}</td>
+                                <td>{{ isset($cfg['items']) ? count($row?->items ?? []) : '—' }}</td>
                                 <td>
                                     @if (!$row)
                                         <span class="pill pill-off">Not set</span>

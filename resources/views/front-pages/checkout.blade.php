@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout | ' . config('app.name'))
-
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/checkout/checkout.css') }}" />
 @endpush
@@ -64,7 +62,7 @@
       <div class="co-top">
         <ol class="co-steps" aria-label="Checkout progress">
           <li class="step is-done">
-            <a href="{{ url('cart') }}" class="step-link">
+            <a href="{{ route('cart') }}" class="step-link">
               <span class="step-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
               <span class="step-label">Bag</span>
             </a>
@@ -84,7 +82,8 @@
       <div class="co-head">
         <span class="eyebrow">Almost There</span>
         <h1>Delivery Details</h1>
-        <a href="{{ url('cart') }}" class="back-link"><i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Back
+        <a href="{{ route('cart') }}" class="back-link"><i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i>
+          Back
           to bag</a>
       </div>
 
@@ -226,7 +225,7 @@
         <aside class="co-summary" aria-label="Order summary">
           <div class="sum-head">
             <h4>Order Summary</h4>
-            <a href="{{ url('cart') }}">Edit bag</a>
+            <a href="{{ route('cart') }}">Edit bag</a>
           </div>
 
           <div class="box price-box">
@@ -239,8 +238,21 @@
             <a href="{{ route('payment') }}" class="btn btn-primary place-btn js-continue">
               Continue to Payment <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
             </a>
-            <p class="terms-note">By continuing, you agree to our <a href="{{ url('terms-conditions') }}">Terms</a> and <a
-                href="{{ url('privacy-policy') }}">Privacy Policy</a>.</p>
+            @php
+              $legal = \App\Models\DynamicPage::active()->whereIn('slug', ['terms-conditions', 'privacy-policy'])->pluck('slug');
+            @endphp
+            @if($legal->isNotEmpty())
+              <p class="terms-note">
+                By continuing, you agree to our
+                @if($legal->contains('terms-conditions'))
+                  <a href="{{ route('page.show', 'terms-conditions') }}" target="_blank" rel="noopener">Terms</a>
+                @endif
+                @if($legal->count() === 2) and @endif
+                @if($legal->contains('privacy-policy'))
+                  <a href="{{ route('page.show', 'privacy-policy') }}" target="_blank" rel="noopener">Privacy Policy</a>
+                @endif.
+              </p>
+            @endif
           </div>
 
           @if($waLink)
@@ -394,4 +406,9 @@
       });
     });
   </script>
+  @if(!empty($beginCheckoutScript))
+    <script>
+      {!! $beginCheckoutScript !!}
+    </script>
+  @endif
 @endpush

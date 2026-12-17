@@ -1,13 +1,18 @@
 @php
     $names = [
-        'eyebrow' => 'Eyebrow', 'title' => 'Title', 'description' => 'Description',
-        'description_2' => 'Second Paragraph', 'description_3' => 'Third Paragraph',
-        'btn_text' => 'Button Text', 'btn_link' => 'Button Link', 'tag' => 'Tag',
-        'image' => 'Image', 'image_2' => 'Second Image',
+        'eyebrow' => 'Eyebrow', 'title' => 'Title', 'highlight' => 'Highlighted Part of Title',
+        'description' => 'Description', 'body' => 'Text',
+        'button_1_text' => 'Button 1 Text', 'button_1_url' => 'Button 1 Link',
+        'button_2_text' => 'Button 2 Text', 'button_2_url' => 'Button 2 Link',
+        'image' => 'Image', 'image2' => 'Second Image',
     ];
     $labels = $cfg['labels'] ?? [];
-    $textareas = ['title', 'description', 'description_2', 'description_3'];
-    $current = fn($f) => $section->{$f} ? ($f === 'image' ? $section->image_url : $section->image_2_url) : null;
+    $textareas = ['description', 'body'];
+    $current = fn($f) => $section->{$f} ? ($f === 'image' ? $section->image_url : $section->image2_url) : null;
+
+    $ic = $cfg['items'] ?? null;
+    $rows = $ic ? (array) old('items', $section->items ?? []) : [];
+    $next = $rows ? max(array_keys($rows)) + 1 : 0;
 @endphp
 @include('admin.top-header')
 <div class="main-section">
@@ -44,29 +49,33 @@
                             <div class="section-card-header"><h5>Content</h5></div>
                             <div class="section-card-body">
                                 @foreach ($cfg['fields'] as $f)
-                                    @continue(in_array($f, ['image', 'image_2']))
+                                    @continue(in_array($f, ['image', 'image2']))
                                     <div class="field-group">
                                         <label class="field-label">{{ $labels[$f] ?? $names[$f] }}</label>
                                         @if (in_array($f, $textareas))
-                                            <textarea name="{{ $f }}" class="field-textarea" maxlength="1500">{{ old($f, $section->{$f}) }}</textarea>
-                                            @if ($f === 'title')
-                                                <div class="field-hint">Press Enter to start a new line.</div>
+                                            <textarea name="{{ $f }}" class="field-textarea"
+                                                maxlength="{{ $f === 'body' ? 3000 : 1500 }}">{{ old($f, $section->{$f}) }}</textarea>
+                                            @if ($f === 'body')
+                                                <div class="field-hint">Leave a blank line between paragraphs.</div>
                                             @endif
                                         @else
                                             <input type="text" name="{{ $f }}" class="field-input" maxlength="255"
                                                 value="{{ old($f, $section->{$f}) }}"
-                                                @if ($f === 'btn_link') placeholder="/products" @endif>
+                                                @if (str_ends_with($f, '_url')) placeholder="/products" @endif>
+                                            @if ($f === 'highlight' && !isset($labels['highlight']))
+                                                <div class="field-hint">Shown after the title, in the accent colour.</div>
+                                            @endif
                                         @endif
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
-                        @if (in_array('image', $cfg['fields']) || in_array('image_2', $cfg['fields']))
+                        @if (in_array('image', $cfg['fields']) || in_array('image2', $cfg['fields']))
                             <div class="section-card">
                                 <div class="section-card-header"><h5>Images</h5></div>
                                 <div class="section-card-body">
-                                    @foreach (['image', 'image_2'] as $f)
+                                    @foreach (['image', 'image2'] as $f)
                                         @if (in_array($f, $cfg['fields']))
                                             @include('admin.home._image-field', [
                                                 'name' => $f,
@@ -79,32 +88,24 @@
                             </div>
                         @endif
 
-                        @foreach (($cfg['groups'] ?? []) as $g => $gc)
-                            @php
-                                $rows = old(
-                                    "items.$g",
-                                    $section->items->where('group_key', $g)
-                                        ->map(fn($it) => $it->only(['title', 'description', 'icon', 'value', 'link']))
-                                        ->values()->all()
-                                );
-                            @endphp
+                        @if ($ic)
                             <div class="section-card">
                                 <div class="section-card-header" style="display:flex;justify-content:space-between;align-items:center">
-                                    <h5>{{ $gc['label'] }} <span style="font-weight:400;color:var(--text-hint)">(max {{ $gc['max'] }})</span></h5>
-                                    <button type="button" class="btn-secondary-dash" style="padding:5px 12px" onclick="addItem('{{ $g }}')">
+                                    <h5>{{ $ic['label'] }} <span style="font-weight:400;color:var(--text-hint)">(max {{ $ic['max'] }})</span></h5>
+                                    <button type="button" class="btn-secondary-dash" style="padding:5px 12px" onclick="addItem()">
                                         <i class="fa fa-plus"></i> Add
                                     </button>
                                 </div>
-                                <div class="section-card-body" id="grp-{{ $g }}" data-next="{{ count($rows) }}">
+                                <div class="section-card-body" id="grp-items" data-next="{{ $next }}" data-max="{{ $ic['max'] }}">
                                     @foreach ($rows as $i => $row)
-                                        @include('admin.about._item-row', ['g' => $g, 'i' => $i, 'row' => $row, 'gc' => $gc])
+                                        @include('admin.about._item-row', ['i' => $i, 'row' => $row, 'ic' => $ic])
                                     @endforeach
                                 </div>
-                                <template id="tpl-{{ $g }}">
-                                    @include('admin.about._item-row', ['g' => $g, 'i' => '__i__', 'row' => [], 'gc' => $gc])
+                                <template id="tpl-items">
+                                    @include('admin.about._item-row', ['i' => '__i__', 'row' => [], 'ic' => $ic])
                                 </template>
                             </div>
-                        @endforeach
+                        @endif
                     </div>
 
                     <div>
@@ -123,10 +124,10 @@
                                 </div>
                             </div>
                         </div>
-                        @if (!empty($cfg['groups']))
+                        @if ($ic)
                             <div class="section-card">
                                 <div class="section-card-body" style="font-size:12.5px;color:var(--text-secondary);line-height:1.8">
-                                    Items show in the order listed. Rows with an empty title are ignored on save. Numbers (01, 02...) are added automatically.
+                                    Items show in the order listed. Rows with an empty {{ strtolower($ic['labels'][$ic['primary']] ?? $ic['primary']) }} are ignored on save.
                                 </div>
                             </div>
                         @endif
@@ -145,10 +146,14 @@
 @include('admin.footer')
 
 <script>
-    function addItem(g) {
-        const box = document.getElementById('grp-' + g);
+    function addItem() {
+        const box = document.getElementById('grp-items');
+        if (box.children.length >= Number(box.dataset.max)) {
+            alert('You can add up to ' + box.dataset.max + ' items here.');
+            return;
+        }
         const i = Number(box.dataset.next);
         box.dataset.next = i + 1;
-        box.insertAdjacentHTML('beforeend', document.getElementById('tpl-' + g).innerHTML.replaceAll('__i__', i));
+        box.insertAdjacentHTML('beforeend', document.getElementById('tpl-items').innerHTML.replaceAll('__i__', i));
     }
 </script>

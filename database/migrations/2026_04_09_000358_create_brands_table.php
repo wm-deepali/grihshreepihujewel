@@ -17,6 +17,8 @@ return new class extends Migration {
             $table->string('menu_label')->nullable();
             $table->string('menu_title')->nullable();
             $table->string('feature_title')->nullable();
+            $table->string('instagram_url')->nullable();
+            $table->string('instagram_handle', 100)->nullable();
             $table->string('feature_image')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->string('slug')->unique();

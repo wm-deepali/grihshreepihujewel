@@ -12,6 +12,8 @@
   $isHome = request()->is('/');
   $authUser = auth('customer')->user(); // null for guests
   $authInitial = $authUser ? mb_strtoupper(mb_substr(trim((string) $authUser->name), 0, 1)) : '';
+  $policyPages = \App\Models\DynamicPage::active()->orderBy('id')->get(['id', 'slug', 'heading']);
+  $hasPage = fn($slug) => $policyPages->contains('slug', $slug);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -20,11 +22,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>@yield('title', $siteName)</title>
+
+  @include('layouts.seo-meta')
+
   @if($general->favicon_url)
     <link rel="icon" href="{{ $general->favicon_url }}" />
   @endif
-  @stack('meta')
 
   <!-- ================= Google Fonts ================= -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,42 +48,50 @@
   <link rel="stylesheet" href="{{ asset('assets/sass/header/header.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/sass/footer/footer.css') }}" />
 
-  {{-- page specific css (home.css etc.) loads here, same order as the static file --}}
-  @stack('styles')
-
   <!-- ================= Animation / Popup CSS ================= -->
   <link rel="stylesheet" href="{{ asset('assets/css/animate.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/css/fancybox.css') }}" />
+
+  @include('layouts.tracking-head')
+  @stack('styles')
 </head>
 
 <body>
+
+  @include('layouts.tracking-body-top')
+  @if(!empty($seo?->body_scripts))
+    {!! $seo->body_scripts !!}
+  @endif
+
   <div class="toaster" id="toaster"></div>
 
   <header>
     <div class="top_header">
       <div class="container-fluid">
         <ul class="top-links left">
-          <li><a href="{{ route('dashboard') }}#tab-2">Order Tracking</a></li>
-          <li><a href="{{ route('dashboard') }}#tab-1">My Account</a></li>
+          <li><a href="{{ route('user.dashboard.index') }}#tab-2">Order Tracking</a></li>
+          <li><a href="{{ route('user.dashboard.index') }}#tab-1">My Account</a></li>
           <li><a href="{{ route('about') }}">About Us</a></li>
         </ul>
         <div class="swiper announcement-swiper">
           <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <p>A Beautiful World of Home &amp; Jewellery | Explore Our Latest Collections</p>
-            </div>
-            <div class="swiper-slide">
-              <p>Handcrafted Bedding, Decor &amp; Jewellery For Every Occasion</p>
-            </div>
-            <div class="swiper-slide">
-              <p>Free Shipping Across India On Orders Above ₹999</p>
-            </div>
+            @foreach($announcements as $ann)
+              <div class="swiper-slide">
+                @if($ann->link)
+                  <p><a href="{{ url($ann->link) }}" style="color:inherit;text-decoration:none">{{ $ann->title }}</a></p>
+                @else
+                  <p>{{ $ann->title }}</p>
+                @endif
+              </div>
+            @endforeach
           </div>
         </div>
         <div class="top-right">
           <ul class="top-links">
             <li><a href="{{ route('contact') }}">Contact</a></li>
-            <li><a href="{{ url('shipping-policy') }}">Shipping</a></li>
+            @if($hasPage('shipping-policy'))
+              <li><a href="{{ route('page.show', 'shipping-policy') }}">Shipping</a></li>
+            @endif
             <li><a href="{{ route('faqs') }}">FAQs</a></li>
           </ul>
           @if(count($socials))
@@ -404,22 +415,20 @@
                 <li><a href="{{ route('about') }}">About Us</a></li>
                 <li><a href="{{ route('blogs') }}">Blog</a></li>
                 <li><a href="{{ route('faqs') }}">FAQs</a></li>
-                <li><a href="{{ url('shipping-policy') }}">Shipping Information</a></li>
-                <li><a href="{{ url('returns-exchange') }}">Returns &amp; Refunds</a></li>
-                <li><a href="{{ url('refund-cancellation-policy') }}">Refund &amp; Cancellation</a></li>
-                <li><a href="{{ url('privacy-policy') }}">Privacy Policy</a></li>
-                <li><a href="{{ url('terms-conditions') }}">Terms &amp; Conditions</a></li>
+                @foreach($policyPages as $pg)
+                  <li><a href="{{ route('page.show', $pg->slug) }}">{{ $pg->heading }}</a></li>
+                @endforeach
               </ul>
             </div>
 
             <div class="colE">
               <h5>My Account</h5>
               <ul>
-                <li><a href="{{ route('dashboard') }}#tab-1">My Account</a></li>
-                <li><a href="{{ route('dashboard') }}#tab-2">Track Order</a></li>
-                <li><a href="{{ route('dashboard') }}#tab-3">My Orders</a></li>
-                <li><a href="{{ route('dashboard') }}#tab-4">My Wishlist</a></li>
-                <li><a href="{{ route('dashboard') }}#tab-5">My Profile</a></li>
+                <li><a href="{{ route('user.dashboard.index') }}#tab-1">My Account</a></li>
+                <li><a href="{{ route('user.dashboard.index') }}#tab-2">Track Order</a></li>
+                <li><a href="{{ route('user.dashboard.index') }}#tab-3">My Orders</a></li>
+                <li><a href="{{ route('user.dashboard.index') }}#tab-4">My Wishlist</a></li>
+                <li><a href="{{ route('user.dashboard.index') }}#tab-5">My Profile</a></li>
               </ul>
             </div>
           </div>
@@ -449,7 +458,7 @@
       <button type="button" class="float-link" data-model=".ham-pop" aria-label="Menu">
         <i class="fa-solid fa-bars"></i><span>Menu</span>
       </button>
-      <a href="{{ route('dashboard') }}#tab-4" class="float-link"><i
+      <a href="{{ route('user.dashboard.index') }}#tab-4" class="float-link"><i
           class="fa-regular fa-heart"></i><span>Wishlist</span><b
           class="f-count wishlist-count">{{ $wishCount ?? 0 }}</b></a>
       <a href="{{ route('cart') }}" class="float-link"><i class="fa-solid fa-bag-shopping"></i><span>Bag</span><b
@@ -529,7 +538,7 @@
           </ul>
           <ul class="ham-list ham-list--minor">
             <li><a href="{{ route('about') }}">About Us</a></li>
-            <li><a href="{{ route('dashboard') }}#tab-2">Track Order</a></li>
+            <li><a href="{{ route('user.dashboard.index') }}#tab-2">Track Order</a></li>
             <li><a href="{{ route('contact') }}">Contact Us</a></li>
           </ul>
         </div>
@@ -694,11 +703,20 @@
               <label for="popRegConfirm">Confirm Password</label>
             </div>
             <button type="submit" class="btn btn-primary pop-submit">Create My Account</button>
-            <p class="pop-note">
-              By continuing, you agree to our
-              <a href="{{ url('terms-conditions') }}">Terms &amp; Conditions</a> and
-              <a href="{{ url('privacy-policy') }}">Privacy Policy</a>.
-            </p>
+            @if($hasPage('terms-conditions') || $hasPage('privacy-policy'))
+              <p class="pop-note">
+                By continuing, you agree to our
+                @if($hasPage('terms-conditions'))
+                  <a href="{{ route('page.show', 'terms-conditions') }}" target="_blank"
+                    rel="noopener">{{ $policyPages->firstWhere('slug', 'terms-conditions')->heading }}</a>
+                @endif
+                @if($hasPage('terms-conditions') && $hasPage('privacy-policy')) and @endif
+                @if($hasPage('privacy-policy'))
+                  <a href="{{ route('page.show', 'privacy-policy') }}" target="_blank"
+                    rel="noopener">{{ $policyPages->firstWhere('slug', 'privacy-policy')->heading }}</a>
+                @endif.
+              </p>
+            @endif
           </form>
           <div class="pop-divider"><span>or</span></div>
           <button type="button" class="pop-google">{!! $googleSvg !!} Continue with Google</button>
@@ -759,47 +777,65 @@
     </div>
   </div>
 
-  {{-- WELCOME OFFER POPUP --}}
-  <div class="model offer-pop">
-    <div class="model-body">
-      <button class="close close-btn" type="button" aria-label="Close offer">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-      <div class="op-grid">
-        <div class="op-visual">
-          <img src="{{ asset('assets/images/home/moments.jpg') }}" alt="Welcome to Grih Shree and Pihu Jewel"
-            loading="lazy" />
-          <span class="op-badge"><b>10%</b> Off First Order</span>
-        </div>
-        <div class="op-content">
-          <span class="op-eyebrow">A Welcome Gift</span>
-          <h4 class="op-title">A Beautiful Beginning</h4>
-          <p class="op-desc">Enjoy a special welcome offer on your first order of home essentials and jewellery.</p>
-          <div class="op-price">
-            <span class="op-save">Extra 10% Off</span>
-            <span class="op-min">on your first order</span>
+  {{-- WELCOME OFFER POPUP (admin: Offer Modal) --}}
+  @if($offerModal && $offerModal->isVisible())
+    <div class="model offer-pop">
+      <div class="model-body">
+        <button class="close close-btn" type="button" aria-label="Close offer">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <div class="op-grid">
+          <div class="op-visual">
+            <img src="{{ $offerModal->image_url ?: asset('assets/images/home/moments.jpg') }}"
+              alt="{{ $offerModal->title }}" loading="lazy" />
           </div>
-          <div class="op-coupon">
-            <span class="op-label">Use Coupon Code</span>
-            <div class="op-code-box">
-              <span class="op-code">WELCOME10</span>
-              <button type="button" class="op-copy coupon-copy" data-code="WELCOME10"><span>Copy Code</span></button>
-            </div>
+          <div class="op-content">
+            @if($offerModal->sub_title)<span class="op-eyebrow">{{ $offerModal->sub_title }}</span>@endif
+            <h4 class="op-title">{{ $offerModal->title }}</h4>
+            @if($offerModal->short_content)
+            <p class="op-desc">{{ $offerModal->short_content }}</p>@endif
+
+            @if($offerModal->coupon_text || $offerModal->coupon_sub_text)
+              <div class="op-price">
+                @if($offerModal->coupon_text)<span class="op-save">{{ $offerModal->coupon_text }}</span>@endif
+                @if($offerModal->coupon_sub_text)<span class="op-min">{{ $offerModal->coupon_sub_text }}</span>@endif
+              </div>
+            @endif
+
+            @if($offerModal->coupon_code)
+              <div class="op-coupon">
+                <span class="op-label">Use Coupon Code</span>
+                <div class="op-code-box">
+                  <span class="op-code">{{ $offerModal->coupon_code }}</span>
+                  <button type="button" class="op-copy coupon-copy" data-code="{{ $offerModal->coupon_code }}"><span>Copy
+                      Code</span></button>
+                </div>
+              </div>
+            @endif
+
+            @if(count($offerModal->terms_list))
+              <ul class="op-points">
+                @foreach($offerModal->terms_list as $term)
+                  <li><i class="fa-solid fa-check"></i> {{ $term }}</li>
+                @endforeach
+              </ul>
+            @endif
+
+            @if($offerModal->button_text && $offerModal->button_link)
+              <div class="op-btns">
+                <a href="{{ url($offerModal->button_link) }}" class="btn btn-primary">{{ $offerModal->button_text }} <i
+                    class="fa-solid fa-arrow-right-long"></i></a>
+              </div>
+            @endif
+
+            @if(count($offerModal->terms_list))
+              <p class="op-note">*Terms &amp; conditions apply.</p>
+            @endif
           </div>
-          <ul class="op-points">
-            <li><i class="fa-solid fa-check"></i> Home &amp; Living and Jewellery</li>
-            <li><i class="fa-solid fa-check"></i> Free shipping above ₹999</li>
-          </ul>
-          <div class="op-btns">
-            <a href="{{ route('products') }}" class="btn btn-primary">Shop Now <i
-                class="fa-solid fa-arrow-right-long"></i></a>
-            <a href="{{ route('products') }}" class="btn btn-outline-primary">View Offers</a>
-          </div>
-          <p class="op-note">*Terms &amp; conditions apply.</p>
         </div>
       </div>
     </div>
-  </div>
+  @endif
 
   <div class="overlay"></div>
 
@@ -832,6 +868,7 @@
       // after any cart change: header count + popup content (popup stays open)
       $(document).on("cart:updated", function (e, res) {
         if (!res) return;
+        if (res.tracking_events) fireTrackingEvents(res.tracking_events);
         if (res.cart_count !== undefined) $(".cart-count").text(res.cart_count);
         if (res.mini_cart_html) $("#miniCartBody").html(res.mini_cart_html);
         if (res.open !== false) {
@@ -928,10 +965,22 @@
             }
             $(".login-pop .close").first().trigger("click");
 
+            // queue the events so they survive the reload
+            try {
+              if (res.tracking_events) sessionStorage.setItem("pending_tracking", JSON.stringify(res.tracking_events));
+            } catch (e) { }
+
             // a page can handle this itself (payment page continues to the gateway); default is a reload
             var ev = $.Event("auth:success");
             $(document).trigger(ev, [res]);
-            if (!ev.isDefaultPrevented()) window.location.reload();
+
+            if (ev.isDefaultPrevented()) {
+              // no reload on this page, so fire now and clear the queue
+              try { sessionStorage.removeItem("pending_tracking"); } catch (e) { }
+              fireTrackingEvents(res.tracking_events);
+            } else {
+              window.location.reload();
+            }
           })
           .fail(function (xhr) { msg($f, firstError(xhr)); })
           .always(function () { $btn.prop("disabled", false); });
@@ -1079,6 +1128,7 @@
                 : res.in_wishlist !== undefined ? !!res.in_wishlist
                   : !$b.hasClass("is-active");
             paintWish(pid, on);
+            if (res.tracking_events) fireTrackingEvents(res.tracking_events);
             if (res.count !== undefined) $(".wishlist-count").text(res.count);
             notify("success", on ? "Added to Wishlist" : "Removed from Wishlist", $b.closest(".prod_cart").find(".prod-name").text().trim());
           })
@@ -1291,7 +1341,11 @@
         $.ajax({ url: window.SHOP.cartAdd, method: "POST", headers: HEAD(), data: data })
           .done(function (res) {
             if (!res.status) return toast("error", "Could not add", res.message);
-            if (goToCart) { window.location.href = window.SHOP.cartUrl; return; }
+            if (goToCart) {
+              $(document).trigger("cart:updated", [$.extend({}, res, { open: false })]);
+              setTimeout(function () { window.location.href = window.SHOP.cartUrl; }, 300);
+              return;
+            }
             $pop.find(".close").first().trigger("click");          // close quick view, then the mini cart opens
             $(document).trigger("cart:updated", [res]);
             toast("success", "Added to Cart", QV.d.name + " has been added to your cart.");
@@ -1306,8 +1360,65 @@
       $pop.on("click", ".pvp-cart", function () { addToCart($(this), false); });
       $pop.on("click", ".pvp-buy", function () { addToCart($(this), true); });
     });
+
+    function fireTrackingEvents(events) {
+      if (!events) return;
+
+      if (events.ga4 && typeof gtag === 'function') {
+        gtag('event', events.ga4.name, events.ga4.params);
+      }
+
+      if (events.meta && typeof fbq === 'function') {
+        fbq('track', events.meta.name, events.meta.params);
+      }
+    }
+
+    // fire events queued before the reload
+    $(function () {
+      try {
+        var p = sessionStorage.getItem("pending_tracking");
+        if (p) {
+          sessionStorage.removeItem("pending_tracking");
+          fireTrackingEvents(JSON.parse(p));
+        }
+      } catch (e) { }
+    });
+
   </script>
+  
+<script>
+  $(window).on("load scroll", function () {
+    var path = window.location.pathname.replace(/\/+$/, "");
+
+    var isHome = (path === "" || path === "/dynamic");
+
+    if (!isHome) {
+      setTimeout(function () {
+        $("header").addClass("header-fixed");
+      }, 10);
+    }
+  });
+</script>
+
+  @if(session('fire_signup_event') || session('fire_login_event'))
+    @php
+      $loginMethod = session('fire_login_event');
+      $loginMethod = is_string($loginMethod) ? $loginMethod : 'email_password';
+      $trackEvents = session('fire_signup_event')
+        ? [
+          'ga4' => ['name' => 'sign_up', 'params' => ['method' => session('fire_signup_event')]],
+          'meta' => ['name' => 'CompleteRegistration', 'params' => ['status' => true]],
+        ]
+        : ['ga4' => ['name' => 'login', 'params' => ['method' => $loginMethod]]];
+    @endphp
+    <script>
+      $(function () { fireTrackingEvents(@json($trackEvents)); });
+    </script>
+  @endif
+
   @stack('scripts')
+  @include('layouts.tracking-body-bottom')
+
 </body>
 
 </html>

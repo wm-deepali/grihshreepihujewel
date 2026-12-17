@@ -71,6 +71,22 @@
             margin: 0 5px;
         }
 
+        /* ── Errors ── */
+        .form-errors {
+            background: var(--red-bg);
+            border: 1px solid #f3c2c2;
+            color: var(--red);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .form-errors ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
         /* ── Identity chip ── */
         .blog-identity {
             display: flex;
@@ -531,8 +547,7 @@
                 <!-- Identity chip -->
                 <div class="blog-identity">
                     @if($blog->image)
-                        <img src="{{ asset('uploads/blogs/' . $blog->image) }}" class="blog-identity-thumb"
-                            alt="{{ $blog->title }}">
+                        <img src="{{ $blog->image_url }}" class="blog-identity-thumb" alt="{{ $blog->title }}">
                     @else
                         <div class="blog-identity-icon"><i class="fa fa-pen-to-square"></i></div>
                     @endif
@@ -549,6 +564,16 @@
                     </div>
                 </div>
             </div>
+
+            @if($errors->any())
+                <div class="form-errors">
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <form id="blogForm" method="POST" enctype="multipart/form-data"
                 action="{{ route('admin.blogs.update', $blog->id) }}">
@@ -570,7 +595,7 @@
                                 <div class="field-group">
                                     <label class="field-label">Title <span class="req">*</span></label>
                                     <input type="text" name="title" id="title" class="field-input"
-                                        value="{{ $blog->title }}" required>
+                                        value="{{ old('title', $blog->title) }}" required>
                                 </div>
 
                                 <div class="field-group">
@@ -578,7 +603,7 @@
                                     <div class="slug-wrap">
                                         <span class="slug-prefix">blog/</span>
                                         <input type="text" name="slug" id="slug" class="field-input"
-                                            value="{{ $blog->slug }}">
+                                            value="{{ old('slug', $blog->slug) }}">
                                     </div>
                                     <div class="field-hint">Auto-generated from title. You can edit manually.</div>
                                 </div>
@@ -586,7 +611,7 @@
                                 <div class="field-group">
                                     <label class="field-label">Short Description</label>
                                     <textarea name="short_description" class="field-textarea"
-                                        rows="3">{{ $blog->short_description }}</textarea>
+                                        rows="3">{{ old('short_description', $blog->short_description) }}</textarea>
                                 </div>
 
                             </div>
@@ -602,30 +627,30 @@
                                 <div class="field-group">
                                     <label class="field-label">Category</label>
                                     <input type="text" name="category" class="field-input"
-                                        value="{{ old('category', $blog->category ?? '') }}"
-                                        placeholder="e.g. Bridal Edit, Styling, Saree Care">
+                                        value="{{ old('category', $blog->category) }}"
+                                        placeholder="e.g. Home & Living, Jewellery & Styling, Gifting Ideas">
                                 </div>
 
                                 <div class="field-group">
                                     <label class="field-label">Author</label>
                                     <input type="text" name="author" class="field-input"
-                                        value="{{ old('author', $blog->author ?? '') }}"
-                                        placeholder="Archana Style Team">
+                                        value="{{ old('author', $blog->author) }}"
+                                        placeholder="Grih Shree & Pihu Jewel">
                                     <div class="field-hint">Leave empty to use the site name.</div>
                                 </div>
 
                                 <div class="field-group">
                                     <label class="field-label">Tags</label>
                                     <input type="text" name="tags" class="field-input"
-                                        value="{{ old('tags', $blog->tags ?? '') }}"
-                                        placeholder="Bridal Wear, Silk Sarees, Buying Guide">
+                                        value="{{ old('tags', $blog->tags) }}"
+                                        placeholder="Gifting, Home Decor, Jewellery">
                                     <div class="field-hint">Separate with commas.</div>
                                 </div>
 
                                 <div class="field-group">
                                     <label class="field-label">Publish Date</label>
                                     <input type="date" name="published_at" class="field-input"
-                                        value="{{ old('published_at', isset($blog) && $blog->published_at ? $blog->published_at->format('Y-m-d') : '') }}">
+                                        value="{{ old('published_at', $blog->published_at ? $blog->published_at->format('Y-m-d') : '') }}">
                                     <div class="field-hint">Leave empty for today. A future date keeps the post hidden
                                         until that day.</div>
                                 </div>
@@ -641,7 +666,7 @@
                             <div class="section-card-body">
                                 <div class="field-group">
                                     <textarea name="content" class="field-textarea" rows="12" style="min-height:280px"
-                                        required>{{ $blog->content }}</textarea>
+                                        required>{{ old('content', $blog->content) }}</textarea>
                                 </div>
                             </div>
                         </div>
@@ -661,7 +686,7 @@
                                 @if($blog->image)
                                     <div style="margin-bottom:12px">
                                         <div class="current-image-label">Current Image</div>
-                                        <img src="{{ asset('uploads/blogs/' . $blog->image) }}" class="current-image-thumb"
+                                        <img src="{{ $blog->image_url }}" class="current-image-thumb"
                                             id="currentThumb" alt="{{ $blog->title }}">
                                     </div>
                                 @endif
@@ -718,7 +743,9 @@
                                         <div class="toggle-label">Status</div>
                                         <div class="toggle-sub">Publish this blog post</div>
                                     </div>
-                                    <label class="toggle-switch"><input type="checkbox" name="status" id="status" {{ $blog->status ? 'checked' : '' }}>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" name="status" id="status"
+                                            {{ $errors->any() ? (old('status') ? 'checked' : '') : ($blog->status ? 'checked' : '') }}>
                                         <span class="toggle-track"></span>
                                     </label>
                                 </div>
@@ -729,7 +756,9 @@
                                         <div class="toggle-sub">Feature on the storefront homepage</div>
                                     </div>
                                     <label class="toggle-switch">
-                                        <input type="checkbox" name="show_home" id="show_home" {{ $blog->show_home ? 'checked' : '' }}><span class="toggle-track"></span>
+                                        <input type="checkbox" name="show_home" id="show_home"
+                                            {{ $errors->any() ? (old('show_home') ? 'checked' : '') : ($blog->show_home ? 'checked' : '') }}>
+                                        <span class="toggle-track"></span>
                                     </label>
                                 </div>
 
@@ -739,7 +768,8 @@
                                         <div class="toggle-sub">Large card at the top of the blog page (only one)</div>
                                     </div>
                                     <label class="toggle-switch">
-                                        <input type="checkbox" name="is_featured" id="is_featured" {{ $blog->is_featured ? 'checked' : '' }}>
+                                        <input type="checkbox" name="is_featured" id="is_featured"
+                                            {{ $errors->any() ? (old('is_featured') ? 'checked' : '') : ($blog->is_featured ? 'checked' : '') }}>
                                         <span class="toggle-track"></span>
                                     </label>
                                 </div>
@@ -749,8 +779,6 @@
 
                     </div>
                 </div>
-
-
 
                 <!-- Action bar -->
                 <div class="action-bar">

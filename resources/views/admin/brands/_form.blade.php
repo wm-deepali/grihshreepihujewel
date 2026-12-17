@@ -63,6 +63,28 @@
                 </div>
             </div>
         </div>
+
+        <div class="section-card">
+            <div class="section-card-header"><h5>Instagram (Home Page)</h5></div>
+            <div class="section-card-body">
+
+                <div class="field-group">
+                    <label class="field-label">Instagram Link</label>
+                    <input type="url" name="instagram_url" class="field-input"
+                        value="{{ old('instagram_url', $brand->instagram_url) }}"
+                        placeholder="https://www.instagram.com/grihshreestudio/">
+                    <div class="field-hint">Used by the Instagram section on the home page. The brand's block stays hidden until this is filled.</div>
+                    @error('instagram_url')<div class="field-error">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Instagram Handle</label>
+                    <input type="text" name="instagram_handle" class="field-input"
+                        value="{{ old('instagram_handle', $brand->instagram_handle) }}" placeholder="@grihshreestudio">
+                    @error('instagram_handle')<div class="field-error">{{ $message }}</div>@enderror
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- RIGHT -->

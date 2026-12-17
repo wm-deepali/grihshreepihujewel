@@ -23,13 +23,13 @@
       <div class="pay-top">
         <ol class="pay-steps" aria-label="Checkout progress">
           <li class="step is-done">
-            <a href="{{ url('cart') }}" class="step-link">
+            <a href="{{ route('cart') }}" class="step-link">
               <span class="step-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
               <span class="step-label">Bag</span>
             </a>
           </li>
           <li class="step is-done">
-            <a href="{{ url('checkout') }}" class="step-link">
+            <a href="{{ route('checkout') }}" class="step-link">
               <span class="step-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
               <span class="step-label">Address</span>
             </a>
@@ -47,7 +47,7 @@
       <div class="pay-head">
         <span class="eyebrow">Final Step</span>
         <h1>Payment</h1>
-        <a href="{{ url('checkout') }}" class="back-link">
+        <a href="{{ route('checkout') }}" class="back-link">
           <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Back to address
         </a>
       </div>
@@ -55,7 +55,8 @@
       <div class="pay-alert" role="alert" hidden>
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <p>
-          <strong>Payment failed.</strong> Your payment of <span class="pay-amt">₹{{ number_format($grand) }}</span> could not be completed. Please try again.
+          <strong>Payment failed.</strong> Your payment of <span class="pay-amt">₹{{ number_format($grand) }}</span> could
+          not be completed. Please try again.
         </p>
         <a href="#pmTabs" class="alert-link">Try again</a>
       </div>
@@ -73,7 +74,7 @@
                 <small id="shipLines"></small>
               @endif
             </p>
-            <a href="{{ url('checkout') }}" class="ship-change">Change</a>
+            <a href="{{ route('checkout') }}" class="ship-change">Change</a>
           </div>
 
           <div class="pay-sec pm">
@@ -137,11 +138,13 @@
                   <label for="bHouse">House / Flat no.</label>
                 </div>
                 <div class="form-group s-7">
-                  <input type="text" id="bStreet" name="bill_street" placeholder=" " autocomplete="billing address-line2" />
+                  <input type="text" id="bStreet" name="bill_street" placeholder=" "
+                    autocomplete="billing address-line2" />
                   <label for="bStreet">Street / Area / Locality</label>
                 </div>
                 <div class="form-group s-4">
-                  <input type="text" id="bPin" name="bill_pin" placeholder=" " inputmode="numeric" maxlength="6" autocomplete="billing postal-code" />
+                  <input type="text" id="bPin" name="bill_pin" placeholder=" " inputmode="numeric" maxlength="6"
+                    autocomplete="billing postal-code" />
                   <label for="bPin">PIN code</label>
                 </div>
                 <div class="form-group s-4">
@@ -149,7 +152,8 @@
                   <label for="bCity">City</label>
                 </div>
                 <div class="form-group s-4">
-                  <input type="text" id="bState" name="bill_state" placeholder=" " list="stateList" autocomplete="billing address-level1" />
+                  <input type="text" id="bState" name="bill_state" placeholder=" " list="stateList"
+                    autocomplete="billing address-level1" />
                   <label for="bState">State</label>
                 </div>
               </div>
@@ -177,11 +181,21 @@
                 Place Order <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
               </button>
             @endif
-            <p class="terms-note">
-              By continuing, you agree to our
-              <a href="{{ url('terms-conditions') }}">Terms</a> and
-              <a href="{{ url('privacy-policy') }}">Privacy Policy</a>.
-            </p>
+            @php
+              $legal = \App\Models\DynamicPage::active()->whereIn('slug', ['terms-conditions', 'privacy-policy'])->pluck('slug');
+            @endphp
+            @if($legal->isNotEmpty())
+              <p class="terms-note">
+                By continuing, you agree to our
+                @if($legal->contains('terms-conditions'))
+                  <a href="{{ route('page.show', 'terms-conditions') }}" target="_blank" rel="noopener">Terms</a>
+                @endif
+                @if($legal->count() === 2) and @endif
+                @if($legal->contains('privacy-policy'))
+                  <a href="{{ route('page.show', 'privacy-policy') }}" target="_blank" rel="noopener">Privacy Policy</a>
+                @endif.
+              </p>
+            @endif
           </div>
 
           <ul class="trust-list">
@@ -196,7 +210,8 @@
         </aside>
 
         <datalist id="stateList">
-          @foreach($states as $s)<option value="{{ $s->name }}" data-id="{{ $s->id }}"></option>@endforeach
+          @foreach($states as $s)
+          <option value="{{ $s->name }}" data-id="{{ $s->id }}"></option>@endforeach
         </datalist>
       </form>
 
@@ -293,12 +308,14 @@
           key: r.key, amount: r.amount, currency: "INR", name: CFG.site, order_id: r.razorpay_order_id,
           prefill: { name: r.customer_name, email: r.customer_email, contact: r.customer_phone },
           handler: function (resp) {
-            $.ajax({ url: CFG.rzp, method: "POST", headers: H(), data: {
-              order_id: r.order_id,
-              razorpay_payment_id: resp.razorpay_payment_id,
-              razorpay_order_id: resp.razorpay_order_id,
-              razorpay_signature: resp.razorpay_signature
-            } })
+            $.ajax({
+              url: CFG.rzp, method: "POST", headers: H(), data: {
+                order_id: r.order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_signature: resp.razorpay_signature
+              }
+            })
               .done(function (res) {
                 if (res.success) { clearDraft(); window.location.href = res.redirect_url; }
                 else { busy = false; alert(res.message || "Unable to confirm payment."); }

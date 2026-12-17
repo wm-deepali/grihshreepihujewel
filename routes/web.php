@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\{
     CollectionController,
     OfferModalController,
     DynamicPageController,
+    HomeContentController,
     FaqCategoryController,
     StockAlertsController,
     SalesReportController,
@@ -65,6 +66,7 @@ use App\Http\Controllers\PincodeController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\UserDashboardController;
@@ -79,16 +81,13 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::get('product/{product}/quick-view', 'quickView')->name('product.quick-view');
         Route::get('/product/{slug}', 'productShow')->name('product.show');
         Route::get('/search/suggest', 'searchSuggest')->middleware('throttle:60,1')->name('search.suggest');
-
-        Route::view('/about', 'front-pages.about')->name('about');
-        Route::view('/blogs', 'front-pages.blogs')->name('blogs');
-        Route::view('/blog/{slug}', 'front-pages.blog-detail')->name('blog.show');
-        Route::view('/contact', 'front-pages.contact')->name('contact');
-        Route::view('/dashboard', 'front-pages.dashboard')->name('dashboard');
-        Route::view('/faqs', 'front-pages.faqs')->name('faqs');
-        Route::view('/payment', 'front-pages.payment')->name('payment');
-        Route::view('/privacy-policy', 'front-pages.privacy-policy')->name('privacy-policy');
-
+        Route::get('/blogs', 'blogs')->name('blogs');
+        Route::get('/blog/{slug}', 'blogShow')->name('blog.show');
+        Route::get('/faqs', 'faqs')->name('faqs');
+        Route::get('/about', 'about')->name('about');
+        Route::get('/contact', 'contact')->name('contact');
+        Route::post('/contact', 'contactStore')->middleware('throttle:5,1')->name('contact.store');
+        Route::get('/page/{slug}', 'page')->where('slug', '[a-z0-9\-]+')->middleware('maintenance.mode')->name('page.show');
     });
 
     Route::get('/pincode/check', [PincodeController::class, 'check'])->middleware('throttle:30,1')->name('pincode.check');
@@ -111,6 +110,8 @@ Route::middleware('maintenance.mode')->group(function () {
     Route::get('/payment', [CheckoutController::class, 'payment'])->name('payment');
 
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:60,1')->name('wishlist.toggle');
+
+    Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:10,1')->name('newsletter.subscribe');
 
     // customer login routes
     Route::get('/user/google', [CustomerAuthController::class, 'redirectToGoogle'])->name('user.google.login');
@@ -199,6 +200,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('banners', HomeBannerController::class)->except('show')->names('home.banners');
         Route::post('banners/{banner}/toggle', [HomeBannerController::class, 'toggle'])->name('home.banners.toggle');
+
+        Route::controller(HomeContentController::class)->prefix('home-content')->name('home.content.')->group(function () {
+            Route::get('section/{key}', 'editSection')->name('section.edit');
+            Route::put('section/{key}', 'updateSection')->name('section.update');
+            Route::get('items/{section}', 'items')->name('items.index');
+            Route::get('items/{section}/create', 'create')->name('items.create');
+            Route::post('items/{section}', 'store')->name('items.store');
+            Route::get('items/{section}/{item}/edit', 'edit')->name('items.edit');
+            Route::put('items/{section}/{item}', 'update')->name('items.update');
+            Route::post('items/{section}/{item}/toggle', 'toggle')->name('items.toggle');
+            Route::delete('items/{section}/{item}', 'destroy')->name('items.destroy');
+        });
 
         Route::get('subscribers', [NewsletterSubscriberController::class, 'index'])->name('subscribers.index');
         Route::get('subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('subscribers.export');

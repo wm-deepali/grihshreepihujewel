@@ -3,15 +3,58 @@
 namespace App\Http\Controllers;
 
 use App\Services\Tax;
-use App\Models\{Brand, Category, CategoryAttribute, Collection, GiftingOccasion, HomeBanner, Product, Coupon};
-use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
+use App\Models\SeoPage;
 use Illuminate\Support\Str;
-use App\Models\ProductReview;
-use App\Models\Setting;
+use Illuminate\Support\Arr;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use App\Models\{Brand, Category, CategoryAttribute, Collection, GiftingOccasion, HomeBanner, HomeItem, HomeSection, Product, Coupon, Blog, FaqCategory, DynamicPage, ContactEnquiry, ProductReview, Setting, Faq, AboutSection};
 
 class FrontController extends Controller
 {
+    private const CONTACT_TOPICS = ['Product Enquiry', 'Order Support', 'Gifting & Bulk', 'Something Else'];
+
+    // tab text per brand slug (change the slugs to match your brands table)
+    private const CONTACT_META = [
+        'grih-shree' => [
+            'icon' => 'fa-house',
+            'intro' => 'Questions about bedding, decor, festive pieces or gifting? Write to the Grih Shree team.',
+        ],
+        'pihu-jewel' => [
+            'icon' => 'fa-gem',
+            'intro' => 'Looking for earrings, necklaces, bangles or a complete set? Write to the Pihu Jewel team.',
+        ],
+    ];
+
+    // Builds a per-record SEO row from a template row (e.g. product_default).
+// {name} etc. are replaced, and $extra values (real image, canonical, robots) win when filled.
+    private function seoFor(string $key, array $vars = [], array $extra = []): ?SeoPage
+    {
+        $tpl = SeoPage::forKey($key);
+        if (!$tpl) {
+            return null;
+        }
+
+        $map = [];
+        foreach ($vars as $k => $v) {
+            $map['{' . $k . '}'] = (string) $v;
+        }
+
+        $seo = clone $tpl;   // never touch the cached object
+
+        foreach (['meta_title', 'meta_description', 'meta_keywords', 'og_title', 'og_description', 'twitter_title', 'twitter_description'] as $f) {
+            $seo->$f = $tpl->$f !== null ? strtr($tpl->$f, $map) : null;
+        }
+
+        foreach ($extra as $k => $v) {
+            if (filled($v)) {
+                $seo->$k = $v;
+            }
+        }
+
+        return $seo;
+    }
+
     public function home()
     {
         $brands = Brand::active()->ordered()->get();
@@ -123,8 +166,24 @@ class FrontController extends Controller
                 ->values();
         }
 
-        // ---------- Shop by price ----------
-        $priceTiles = $this->priceTiles();
+        // ---------- dynamic home sections (admin: Home Page Widgets) ----------
+        $sec = HomeSection::keyed();
+
+        $items = HomeItem::active()->ordered()
+            ->with(['brand:id,name,instagram_url,instagram_handle', 'coupon' => fn($q) => $q->available()])
+            ->get()->groupBy('section');
+
+        $brandPanels = $items->get('brands', collect());
+        $offers = $items->get('offers', collect());
+        $priceCoins = $items->get('price', collect());
+        $crafts = $items->get('handcrafted', collect());
+        $whyCards = $items->get('why', collect());
+
+        $instaBlocks = $items->get('instagram', collect())
+            ->filter(fn($t) => $t->brand?->instagram_url)
+            ->groupBy('brand_id')
+            ->map(fn($tiles) => ['brand' => $tiles->first()->brand, 'tiles' => $tiles->take(4)])
+            ->values();
 
         return view('front-pages.home', compact(
             'heroSlides',
@@ -134,7 +193,13 @@ class FrontController extends Controller
             'recentlyViewed',
             'occasionTiles',
             'homeReviews',
-            'priceTiles'
+            'sec',
+            'brandPanels',
+            'offers',
+            'priceCoins',
+            'crafts',
+            'whyCards',
+            'instaBlocks',
         ));
     }
 
@@ -258,6 +323,16 @@ class FrontController extends Controller
         $bestSellers = $this->bestSellers();
         $recentlyViewed = $this->recentlyViewed();
 
+        $seoOverride = null;
+        if (
+            $request->hasAny(['q', 'category', 'brand', 'price_min', 'price_max', 'price_quick', 'sort', 'occasion', 'collection', 'attr', 'rating', 'discount', 'in_stock'])
+            && ($base = SeoPage::forKey('products'))
+        ) {
+            $seoOverride = clone $base;
+            $seoOverride->robots = 'noindex, follow';
+            $seoOverride->canonical_url = route('products');
+        }
+
         return view('front-pages.products', compact(
             'categories',
             'listing',
@@ -272,7 +347,8 @@ class FrontController extends Controller
             'priceMax',
             'applied',
             'bestSellers',
-            'recentlyViewed'
+            'recentlyViewed',
+            'seoOverride'
         ));
     }
 
@@ -339,6 +415,16 @@ class FrontController extends Controller
         $bestSellers = $this->bestSellers($familyIds);
         $recentlyViewed = $this->recentlyViewed();
 
+        $seoOverride = $this->seoFor('category_default', ['name' => $category->name], [
+            'meta_title' => $category->meta_title ?? null,
+            'meta_description' => $category->meta_description ?? null,
+            'og_image' => $category->image_url,
+            'canonical_url' => route('category.show', $category->slug),
+            // filtered/sorted views shouldn't be indexed
+            'robots' => $request->hasAny(['q', 'sort', 'price', 'rating', 'discount', 'in_stock', 'occasion', 'collection', 'attr'])
+                ? 'noindex, follow' : null,
+        ]);
+
         return view('front-pages.category-detail', compact(
             'category',
             'root',
@@ -348,7 +434,8 @@ class FrontController extends Controller
             'collectionList',
             'filterAttributes',
             'bestSellers',
-            'recentlyViewed'
+            'recentlyViewed',
+            'seoOverride'
         ));
     }
 
@@ -689,6 +776,38 @@ class FrontController extends Controller
         $pd = $this->buildPd($product);
         $taxNote = $this->taxNote($product);
 
+        $seoOverride = $this->seoFor('product_default', ['name' => $product->name], [
+            // if products have their own meta columns, they win over the template (adjust names)
+            'meta_title' => $product->meta_title ?? null,
+            'meta_description' => $product->meta_description ?? Str::limit(strip_tags((string) $product->short_description), 155),
+            'og_image' => $product->display_image,
+            'twitter_image' => $product->display_image,
+            'canonical_url' => route('product.show', $product->slug),
+            'schema_markup' => json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'Product',
+                'name' => $product->name,
+                'image' => $product->display_image,
+                'sku' => $product->sku,
+                'brand' => ['@type' => 'Brand', 'name' => $product->brand?->name],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'priceCurrency' => 'INR',
+                    'price' => (float) $product->price,
+                    'availability' => $product->stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                    'url' => route('product.show', $product->slug),
+                ],
+            ] + ($reviewCount ? [
+                    'aggregateRating' => [
+                        '@type' => 'AggregateRating',
+                        'ratingValue' => $reviewAvg,
+                        'reviewCount' => $reviewCount,
+                    ]
+                ] : []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+
+        $viewItemScript = \App\Services\Tracking\PixelTracker::viewItemScript($product);
+
         return view('front-pages.product-detail', compact(
             'product',
             'crumbs',
@@ -709,7 +828,9 @@ class FrontController extends Controller
             'specs',
             'pairsWith',
             'pd',
-            'taxNote'
+            'taxNote',
+            'seoOverride',
+            'viewItemScript'
         ));
     }
 
@@ -806,6 +927,202 @@ class FrontController extends Controller
             ])->all();
 
         return response()->json($payload);
+    }
+
+    public function blogs(Request $request)
+    {
+        $query = Blog::published();
+
+        if ($request->filled('tag')) {
+            $query->where('tags', 'like', '%' . $request->tag . '%');
+        }
+
+        $posts = $query->orderByDesc('published_at')->orderByDesc('id')
+            ->paginate(12)
+            ->withQueryString();
+
+        $featured = Blog::published()->where('is_featured', 1)->orderByDesc('published_at')->first()
+            ?? Blog::published()->orderByDesc('published_at')->orderByDesc('id')->first();
+
+        $seoOverride = null;
+        if ($request->filled('tag') && ($base = SeoPage::forKey('blogs'))) {
+            $seoOverride = clone $base;
+            $seoOverride->robots = 'noindex, follow';
+            $seoOverride->canonical_url = route('blogs');
+        }
+        return view('front-pages.blogs', compact('posts', 'featured', 'seoOverride'));
+    }
+
+    public function blogShow($slug)
+    {
+        $blog = Blog::published()->where('slug', $slug)->firstOrFail();
+
+        $recent = Blog::published()->where('id', '!=', $blog->id)
+            ->orderByDesc('published_at')->orderByDesc('id')->take(5)->get();
+
+        $related = Blog::published()->where('id', '!=', $blog->id)
+            ->when($blog->category, fn($q) => $q->where('category', $blog->category))
+            ->orderByDesc('published_at')->orderByDesc('id')->take(5)->get();
+
+        // not enough in the same category -> fill up with latest posts
+        if ($related->count() < 3) {
+            $related = $related->concat(
+                $recent->whereNotIn('id', $related->pluck('id'))
+            )->take(5)->values();
+        }
+
+        $seoOverride = $this->seoFor('blog_default', ['name' => $blog->title], [
+            'meta_title' => $blog->meta_title ?? null,
+            'meta_description' => $blog->meta_description ?? Str::limit(strip_tags((string) $blog->excerpt), 155),
+            'og_image' => $blog->image_url ?? null,   // use your blog image accessor
+            'canonical_url' => route('blog.show', $blog->slug),
+        ]);
+        return view('front-pages.blog-detail', compact('blog', 'recent', 'related', 'seoOverride'));
+    }
+
+    public function faqs()
+    {
+        // active categories that have at least one active question
+        $faqCategories = FaqCategory::where('status', 1)
+            ->with(['faqs' => fn($q) => $q->where('status', 1)->orderBy('sort_order')->orderBy('id')])
+            ->orderBy('sort_order')->orderBy('id')
+            ->get()
+            ->filter(fn($c) => $c->faqs->isNotEmpty())
+            ->values();
+
+        return view('front-pages.faqs', compact('faqCategories'));
+    }
+
+    public function page($slug)
+    {
+        $page = DynamicPage::active()->where('slug', $slug)->first();
+
+        // not a page -> same behaviour as the global fallback (redirects table, then 404/410)
+        if (!$page) {
+            $path = '/' . ltrim(request()->path(), '/');
+            $redirect = \App\Models\Redirect::active()->where('from_url', $path)->first();
+
+            if ($redirect) {
+                $redirect->increment('hits');
+
+                if ($redirect->type === '410') {
+                    abort(410);
+                }
+
+                return redirect($redirect->to_url, (int) $redirect->type);
+            }
+
+            abort(404);
+        }
+
+        $navPages = DynamicPage::active()->orderBy('id')->get(['id', 'slug', 'heading']);
+
+        $seoOverride = $this->seoFor('page_default', ['name' => $page->heading], [
+            'canonical_url' => route('page.show', $page->slug),
+        ]);
+        return view('front-pages.page', compact('page', 'navPages', 'seoOverride'));
+    }
+
+
+    public function contact()
+    {
+        $s = Setting::current();
+
+        // ---------- contact details (admin: Settings) ----------
+        $phoneDigits = preg_replace('/\D+/', '', (string) $s->phone);
+        $address = trim((string) $s->business_address);
+
+        // google_map_url may be an embed link, a pasted <iframe> or empty
+        $mapUrl = trim((string) $s->google_map_url);
+        if (Str::contains($mapUrl, '<iframe') && preg_match('/src="([^"]+)"/', $mapUrl, $m)) {
+            $mapUrl = html_entity_decode($m[1]);
+        }
+        $mapSrc = Str::contains($mapUrl, ['/embed', 'output=embed'])
+            ? $mapUrl
+            : ($address ? 'https://maps.google.com/maps?q=' . urlencode($address) . '&z=15&output=embed' : null);
+
+        $contact = [
+            'phone' => trim((string) $s->phone) ?: null,
+            'tel' => $phoneDigits ? '+' . (strlen($phoneDigits) === 10 ? '91' . $phoneDigits : $phoneDigits) : null,
+            'whatsapp' => $s->whatsapp_url,
+            'whatsapp_text' => Str::startsWith((string) $s->whatsapp, ['http://', 'https://']) ? $s->phone : $s->whatsapp,
+            'email' => $s->support_email ?: $s->admin_email,
+            'address' => $address ?: null,
+            'hours' => collect(preg_split('/\r\n|\r|\n/', (string) $s->business_hours))
+                ->map(fn($l) => trim($l))->filter()->values(),
+            'map_src' => $mapSrc,
+            'directions_url' => $address ? 'https://www.google.com/maps/dir/?api=1&destination=' . urlencode($address) : null,
+        ];
+
+        // ---------- FAQs (admin: FAQs) ----------
+        $faqs = Faq::where('status', 1)
+            ->orderBy('sort_order')->orderBy('id')
+            ->limit(6)
+            ->get(['id', 'question', 'answer']);
+
+        // ---------- brand tabs + their top-level categories (Brand::categories()) ----------
+        $brandForms = Brand::active()->ordered()
+            ->with(['categories' => fn($q) => $q->active()])
+            ->get()->values()
+            ->map(function ($b, $i) {
+                $meta = self::CONTACT_META[$b->slug] ?? [];
+
+                return [
+                    'key' => 'b' . $b->id,
+                    'tab' => $i + 1,
+                    'brand' => $b->name,
+                    'sub' => $b->menu_label ?: '',   // e.g. "Jewellery" (admin: Brands)
+                    'icon' => $meta['icon'] ?? 'fa-store',
+                    'intro' => $meta['intro'] ?? "Have a question for {$b->name}? Write to our team.",
+                    'categories' => $b->categories,
+                ];
+            });
+
+        return view('front-pages.contact', [
+            'contact' => $contact,
+            'faqs' => $faqs,
+            'brandForms' => $brandForms,
+            'topics' => self::CONTACT_TOPICS,
+        ]);
+    }
+
+    public function contactStore(Request $request)
+    {
+        $brands = Brand::active()->pluck('name', 'id');
+        $brandId = $brands->search($request->input('brand')) ?: 0;
+
+        $data = $request->validate([
+            'brand' => ['required', Rule::in($brands->values()->all())],
+            'topic' => ['required', Rule::in(self::CONTACT_TOPICS)],
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'regex:/^[0-9+\-\s()]{7,20}$/'],
+            'email' => ['required', 'email', 'max:150'],
+            'category_id' => [
+                'required',
+                'integer',
+                // category must be active and belong to the selected brand
+                Rule::exists('categories', 'id')->where(
+                    fn($q) => $q->where('brand_id', $brandId)->where('status', 1)
+                ),
+            ],
+            'message' => ['required', 'string', 'max:2000'],
+        ], [
+            'category_id.required' => 'Please select a category.',
+            'category_id.exists' => 'Please select a valid category.',
+            'phone.regex' => 'Enter a valid phone number.',
+        ]);
+
+        ContactEnquiry::create($data + ['ip_address' => $request->ip()]);
+
+        return redirect(route('contact') . '#contactForm')
+            ->with('success', 'Thank you! Your message has been sent. Our team will get back to you soon.');
+    }
+
+    public function about()
+    {
+        return view('front-pages.about', [
+            'about' => AboutSection::keyed(),
+        ]);
     }
 
 }

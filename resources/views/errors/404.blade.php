@@ -17,10 +17,10 @@
             The link may be old or the page may have moved. Head back home or pick up where you left off in our collection.
           </p>
           <div class="ls-btns">
-            <a href="{{ url('/') }}" class="btn btn-primary">
+            <a href="{{ route('home') }}" class="btn btn-primary">
               <i class="fa-solid fa-house" aria-hidden="true"></i> Back to Home
             </a>
-            <a href="{{ url('products') }}" class="btn btn-outline-primary">
+            <a href="{{ route('products') }}" class="btn btn-outline-primary">
               <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Shop Now
             </a>
           </div>
@@ -38,7 +38,7 @@
               ['fa-solid fa-fire-flame-simple', 'Home Decor'],
             ] as [$icon, $label])
               <li>
-                <a href="{{ url('products') }}"><i class="{{ $icon }}" aria-hidden="true"></i> {{ $label }}</a>
+                <a href="{{ route('products') }}"><i class="{{ $icon }}" aria-hidden="true"></i> {{ $label }}</a>
               </li>
             @endforeach
           </ul>

@@ -40,6 +40,8 @@ class BrandController extends Controller
             'menu_label' => 'nullable|string|max:100',
             'menu_title' => 'nullable|string|max:150',
             'feature_title' => 'nullable|string|max:150',
+            'instagram_url' => 'nullable|url|max:255',
+            'instagram_handle' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer|min:0',
             'status' => 'nullable|boolean',
             'logo' => 'nullable|image|max:2048',
@@ -63,6 +65,8 @@ class BrandController extends Controller
             'menu_label' => $request->menu_label,
             'menu_title' => $request->menu_title,
             'feature_title' => $request->feature_title,
+            'instagram_url' => $request->instagram_url,
+            'instagram_handle' => $this->handle($request->instagram_handle),
             'sort_order' => $request->sort_order ?? 0,
             'status' => $request->status ?? 1,
             'logo' => $request->hasFile('logo')
@@ -95,6 +99,8 @@ class BrandController extends Controller
             'menu_label' => $request->menu_label,
             'menu_title' => $request->menu_title,
             'feature_title' => $request->feature_title,
+            'instagram_url' => $request->instagram_url,
+            'instagram_handle' => $this->handle($request->instagram_handle),
             'sort_order' => $request->sort_order ?? 0,
             'status' => $request->status ?? 1,
         ];
@@ -126,6 +132,14 @@ class BrandController extends Controller
         $brand->delete();
 
         return redirect()->route('admin.brands.index')->with('success', 'Brand deleted successfully.');
+    }
+
+    // "grihshreestudio" -> "@grihshreestudio"; empty stays null
+    private function handle(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : '@' . ltrim($value, '@');
     }
 
     private function deleteFile(?string $path): void

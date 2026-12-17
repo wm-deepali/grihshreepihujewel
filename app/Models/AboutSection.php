@@ -3,121 +3,239 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class AboutSection extends Model
 {
-    protected $fillable = [
-        'key', 'eyebrow', 'title', 'description', 'description_2', 'description_3',
-        'btn_text', 'btn_link', 'tag', 'image', 'image_2', 'status',
-    ];
+    public const CACHE_KEY = 'about.sections';
 
-    protected $casts = ['status' => 'boolean'];
-
-    /**
-     * Drives the admin form, validation and the list page.
-     * fields = which section fields are editable; groups = repeating items.
-     */
+    /*
+    | Admin + page config, in display order.
+    |
+    |  label   : name in the admin
+    |  where   : short note shown in the admin list
+    |  fields  : columns of this table the section uses
+    |  labels  : optional field label overrides
+    |  items   : repeated rows saved in the `items` JSON column
+    |            label / max / primary (a row with this field empty is skipped) / fields / labels
+    */
     public const SECTIONS = [
+        'banner' => [
+            'label'  => 'Banner',
+            'where'  => 'Top of the page: heading, intro, button and the two images',
+            'fields' => ['eyebrow', 'title', 'description', 'button_1_text', 'button_1_url', 'image', 'image2'],
+            'labels' => [
+                'image'         => 'Main Image (Grih Shree)',
+                'image2'        => 'Small Image (Pihu Jewel)',
+                'button_1_text' => 'Button Text',
+                'button_1_url'  => 'Button Link',
+            ],
+        ],
+
         'story' => [
-            'label' => 'The Archana Story',
-            'where' => 'Intro with image and count-up stats',
-            'fields' => ['eyebrow', 'title', 'description', 'description_2', 'image'],
-            'groups' => [
-                'stats' => [
-                    'label' => 'Stats (count-up numbers)', 'max' => 4,
-                    'fields' => ['value', 'title'],
-                    'labels' => ['value' => 'Number (e.g. 25+)', 'title' => 'Label'],
-                ],
+            'label'  => 'Our Story',
+            'where'  => 'Two images, story text and the counters on the right',
+            'fields' => ['eyebrow', 'title', 'highlight', 'body', 'image', 'image2'],
+            'labels' => [
+                'body'   => 'Story Text',
+                'image'  => 'Large Image',
+                'image2' => 'Small Image',
+            ],
+            'items'  => [
+                'label'   => 'Counters',
+                'max'     => 6,
+                'primary' => 'label',
+                'fields'  => ['number', 'label'],
+                'labels'  => ['number' => 'Number (shown with +)'],
             ],
         ],
+
         'who' => [
-            'label' => 'Who We Are',
-            'where' => 'Text with two images',
-            'fields' => ['eyebrow', 'title', 'description', 'description_2', 'description_3', 'btn_text', 'btn_link', 'image', 'image_2', 'tag'],
-            'labels' => ['description_3' => 'Closing Note', 'tag' => 'Image Tag'],
-        ],
-        'philosophy' => [
-            'label' => 'Our Philosophy',
-            'where' => 'Numbered belief cards',
-            'fields' => ['eyebrow', 'title', 'description'],
-            'labels' => ['description' => 'Sub Heading'],
-            'groups' => [
-                'cards' => ['label' => 'Belief Cards', 'max' => 6, 'fields' => ['title', 'description']],
+            'label'  => 'Get to Know Us',
+            'where'  => 'Heading and one card per brand',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description'],
+            'items'  => [
+                'label'   => 'Brand Cards',
+                'max'     => 4,
+                'primary' => 'title',
+                'fields'  => ['brand', 'title', 'text', 'image', 'url', 'cta'],
+                'labels'  => ['brand' => 'Brand Name', 'cta' => 'Button Text'],
             ],
         ],
-        'art' => [
-            'label' => 'The Art of the Saree',
-            'where' => 'Image, checklist and fabric tags',
-            'fields' => ['eyebrow', 'title', 'description', 'image'],
-            'groups' => [
-                'list' => ['label' => 'Checklist', 'max' => 10, 'fields' => ['title', 'description']],
-                'tags' => [
-                    'label' => 'Fabric Tags', 'max' => 12,
-                    'fields' => ['title', 'link'],
-                    'labels' => ['title' => 'Tag Text', 'link' => 'Link (e.g. /products?q=Silk)'],
-                ],
+
+        'believe' => [
+            'label'  => 'What We Believe',
+            'where'  => 'Heading and a slider of belief cards',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description'],
+            'items'  => [
+                'label'   => 'Cards',
+                'max'     => 6,
+                'primary' => 'title',
+                'fields'  => ['icon', 'title', 'text'],
             ],
         ],
-        'craft' => [
-            'label' => 'Craftsmanship',
-            'where' => 'Image with numbered points',
-            'fields' => ['eyebrow', 'title', 'image', 'tag'],
-            'labels' => ['tag' => 'Image Tag'],
-            'groups' => [
-                'points' => ['label' => 'Points', 'max' => 6, 'fields' => ['title', 'description']],
+
+        'journey' => [
+            'label'  => 'Your Journey',
+            'where'  => 'Image on the left, numbered steps on the right',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'image'],
+            'items'  => [
+                'label'   => 'Steps',
+                'max'     => 6,
+                'primary' => 'title',
+                'fields'  => ['icon', 'label', 'title', 'text'],
+                'labels'  => ['label' => 'Small Label'],
             ],
         ],
+
         'experience' => [
-            'label' => 'The Archana Experience',
-            'where' => 'Intro and icon features',
-            'fields' => ['eyebrow', 'title', 'description', 'btn_text', 'btn_link'],
-            'groups' => [
-                'features' => ['label' => 'Features', 'max' => 6, 'fields' => ['icon', 'title', 'description']],
+            'label'  => 'Shopping Experience',
+            'where'  => 'Heading and a slider of feature cards',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description'],
+            'items'  => [
+                'label'   => 'Cards',
+                'max'     => 8,
+                'primary' => 'title',
+                'fields'  => ['icon', 'title', 'text'],
             ],
         ],
-        'how' => [
-            'label' => 'How It Works',
-            'where' => 'Numbered steps',
-            'fields' => ['title'],
-            'groups' => [
-                'steps' => ['label' => 'Steps', 'max' => 6, 'fields' => ['title', 'description']],
+
+        'lifestyle' => [
+            'label'  => 'Lifestyle Tiles',
+            'where'  => 'Heading and a slider of image tiles',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description'],
+            'items'  => [
+                'label'   => 'Tiles',
+                'max'     => 6,
+                'primary' => 'title',
+                'fields'  => ['image', 'brand', 'label', 'title', 'text', 'url'],
+                'labels'  => ['brand' => 'Brand Name', 'label' => 'Small Label'],
             ],
         ],
-        'why' => [
-            'label' => 'Why Choose Us',
-            'where' => 'Icon reasons grid',
-            'fields' => ['eyebrow', 'title', 'description'],
-            'labels' => ['description' => 'Sub Heading'],
-            'groups' => [
-                'reasons' => ['label' => 'Reasons', 'max' => 12, 'fields' => ['icon', 'title', 'description']],
+
+        'cta' => [
+            'label'  => 'Call To Action',
+            'where'  => 'Bottom banner with two buttons',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'button_1_text', 'button_1_url', 'button_2_text', 'button_2_url', 'image'],
+            'labels' => [
+                'highlight'     => 'Second Line of Title',
+                'image'         => 'Background Image',
+                'button_1_text' => 'Button 1 Text',
+                'button_1_url'  => 'Button 1 Link',
+                'button_2_text' => 'Button 2 Text',
+                'button_2_url'  => 'Button 2 Link',
             ],
-        ],
-        'quote' => [
-            'label' => 'Quote Banner',
-            'where' => 'Full-width quote on an image',
-            'fields' => ['title', 'tag', 'image'],
-            'labels' => ['title' => 'Quote', 'tag' => 'Byline'],
         ],
     ];
 
-    public function items()
+    protected $fillable = [
+        'key',
+        'eyebrow',
+        'title',
+        'highlight',
+        'description',
+        'body',
+        'image',
+        'image2',
+        'button_1_text',
+        'button_1_url',
+        'button_2_text',
+        'button_2_url',
+        'items',
+        'sort_order',
+        'status',
+    ];
+
+    protected $casts = [
+        'items'  => 'array',
+        'status' => 'boolean',
+    ];
+
+    protected static function booted()
     {
-        return $this->hasMany(AboutItem::class, 'section_key', 'key')
-            ->orderBy('sort_order')->orderBy('id');
+        static::saved(fn() => Cache::forget(self::CACHE_KEY));
+        static::deleted(fn() => Cache::forget(self::CACHE_KEY));
     }
 
-    public function scopeActive($q)
+    /*
+    |--------------------------------------------------------------------------
+    | SCOPES
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeActive($query)
     {
-        return $q->where('status', 1);
+        return $query->where('status', 1);
+    }
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | active sections keyed by `key`, cached for 1 hour
+    | usage: $about = AboutSection::keyed();  $about->get('story')
+    |--------------------------------------------------------------------------
+    */
+
+    public static function keyed()
+    {
+        return Cache::remember(self::CACHE_KEY, 3600, function () {
+            return static::active()->ordered()->get()->keyBy('key');
+        });
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | HELPERS / ACCESSORS
+    |--------------------------------------------------------------------------
+    */
+
+    // stored path -> public url
+    //   uploaded file  "about/x.webp"            -> storage/about/x.webp
+    //   bundled image  "assets/images/home/x.jpg" -> public/assets/images/home/x.jpg
+    //   full url       "https://..."              -> as is
+    public static function fileUrl(?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        return Str::startsWith($path, 'assets/') ? asset($path) : asset('storage/' . $path);
     }
 
     public function getImageUrlAttribute(): ?string
     {
-        return $this->image ? asset('storage/' . $this->image) : null;
+        return self::fileUrl($this->image);
     }
 
     public function getImage2UrlAttribute(): ?string
     {
-        return $this->image_2 ? asset('storage/' . $this->image_2) : null;
+        return self::fileUrl($this->image2);
+    }
+
+    // `body` split into paragraphs (blank line = new paragraph)
+    public function getParagraphsAttribute(): array
+    {
+        return collect(preg_split('/\R{2,}/', trim((string) $this->body)))
+            ->map(fn($p) => trim($p))->filter()->values()->all();
+    }
+
+    // `items` as a collection of rows, each with its image resolved to `image_url`
+    public function getRowsAttribute()
+    {
+        return collect($this->items ?? [])->map(function ($row) {
+            $row['image_url'] = self::fileUrl($row['image'] ?? null);
+            return $row;
+        });
     }
 }
