@@ -294,10 +294,15 @@
                     <dd>Calculated at checkout</dd>
                   @endif
                 </div>
-                <div class="row row-total">
-                  <dt>Total Amount@if($gstOn)<small>{{ $taxInclusive ? 'Inclusive of all taxes' : 'Including GST' }}</small>@endif</dt>
-                  <dd>₹{{ number_format($grand) }}</dd>
-                </div>
+               <div class="row row-total">
+  <dt>
+    Total Amount
+    @if($gstOn)
+      <small>{{ $taxInclusive ? 'Inclusive of all taxes' : 'Including GST' }}</small>
+    @endif
+  </dt>
+  <dd>₹{{ number_format($grand) }}</dd>
+</div>
               </dl>
               @if($saved > 0)
                 <p class="save-chip"><i class="fa-solid fa-piggy-bank" aria-hidden="true"></i> You are saving
